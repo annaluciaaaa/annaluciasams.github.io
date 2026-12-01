@@ -591,18 +591,37 @@ F.forEach(function(q,i){if(i>=N0||/^lt_(binsuche|bruch|konto|a_obj)$/.test(q.id)
 window.LTF={fragen:F};
 
 /* ---------- Bewertung ---------- */
-var TYP={luecke:"Lückentext",zuordnung:"Zuordnung",ausgabe:"Ausgabe",gueltig:"True / False"};
+var TYP={luecke:"Lückentext",zuordnung:"Zuordnung",ausgabe:"Ausgabe",gueltig:"True / False",mehrfach:"Mehrfachauswahl",reihenfolge:"Reihenfolge",code:"Code schreiben"};
 function norm(s){return String(s==null?"":s).replace(/\s+/g,"").replace(/;+$/,"")}
 function fill(q,arr){var i=0;return q.code.replace(/__/g,function(){return arr[i++]})}
-function runOut(src){try{var c=MJ.compile(src);if(c.errors.length)return null;var r=MJ.run(c,[],{maxSteps:200000});return r.error?null:r.stdout}catch(e){return null}}
+function runOut(src,inp){try{var c=MJ.compile(src);if(c.errors.length)return null;var r=MJ.run(c,inp||[],{maxSteps:200000});return r.error?null:r.stdout}catch(e){return null}}
+function runAll(q,src){var ins=q.inps||[[]],o="";for(var i=0;i<ins.length;i++){var r=runOut(src,ins[i]);if(r==null)return null;o+=r+"\u0001"}return o}
+function lsrc(q,arr){var c=fill(q,arr);return q.wrap?q.wrap.replace("@@",function(){return c}):c+"\n"+(q.main||"")}
+function rsrc(q,arr){var c=arr.join("\n");return q.wrap.replace("@@",function(){return c})}
+function csrc(q,c){return c+"\n"+(q.main||"")}
 function grade(q,a){
   if(q.typ==="luecke"){
     var parts=q.b.map(function(alts,i){var v=norm(a&&a[i]);return !!v&&alts.some(function(x){return norm(x)===v})});
-    if(parts.indexOf(false)>=0&&window.MJ&&a&&a.every(function(v){return norm(v)})){
-      var soll=runOut(fill(q,q.b.map(function(x){return x[0]}))+"\n"+q.main), ist=runOut(fill(q,a)+"\n"+q.main);
+    if(parts.indexOf(false)>=0&&!q.norun&&window.MJ&&a&&a.every(function(v){return norm(v)})){
+      var soll=runAll(q,lsrc(q,q.b.map(function(x){return x[0]}))), ist=runAll(q,lsrc(q,a));
       if(soll!=null&&ist===soll) parts=parts.map(function(){return true});
     }
     return {pts:parts.filter(Boolean).length/parts.length,parts:parts};
+  }
+  if(q.typ==="mehrfach"){var hit=0,wrong=0;q.opts.forEach(function(o,i){var sel=!!(a&&a[i]),r=q.richtig.indexOf(i)>=0;if(sel&&r)hit++;if(sel&&!r)wrong++});return {pts:Math.max(0,(hit-wrong)/q.richtig.length)}}
+  if(q.typ==="reihenfolge"){
+    var pr=q.lines.map(function(l,i){return !!a&&a[i]===l});
+    if(pr.indexOf(false)>=0&&window.MJ&&a&&a.every(Boolean)){var so=runAll(q,rsrc(q,q.lines)),is=runAll(q,rsrc(q,a));if(so!=null&&is===so)pr=pr.map(function(){return true})}
+    return {pts:pr.filter(Boolean).length/pr.length,parts:pr};
+  }
+  if(q.typ==="code"){
+    if(!a||!a.trim()||norm(a)===norm(q.start)) return {pts:0,msg:"Noch nichts geschrieben."};
+    if(!window.MJ) return {pts:0,msg:"Prüfen nicht möglich."};
+    var cc=MJ.compile(csrc(q,a));
+    if(cc.errors.length) return {pts:0,msg:"Compilerfehler: "+cc.errors[0].msg+(cc.errors[0].line?" (Zeile "+cc.errors[0].line+")":"")};
+    var ins=q.inps||[[]], okc=0, first=null;
+    ins.forEach(function(inp){var so=runOut(csrc(q,q.loesung),inp), r=MJ.run(cc,inp,{maxSteps:200000}), is=r.error?null:r.stdout; if(is===so)okc++; else if(!first)first={soll:so,ist:is,err:r.error&&r.error.msg,inp:inp}});
+    return {pts:okc/ins.length,first:first,n:ins.length,okc:okc};
   }
   if(q.typ==="zuordnung"){var p=q.ans.map(function(x,i){return !!a&&!!a[i]&&(Array.isArray(x)?x.indexOf(a[i])>=0:a[i]===x)});return {pts:p.filter(Boolean).length/p.length,parts:p}}
   if(q.typ==="ausgabe"){var v=String(a==null?"":a).trim().replace(/\s+/g," "),ok=v===q.soll;if(!ok&&v!==""&&!isNaN(v)&&!isNaN(q.soll))ok=Number(v)===Number(q.soll);return {pts:ok?1:0}}
@@ -623,6 +642,15 @@ function body(q,pre,a){
     var opts=q._o||(q._o=shuffle(q.opts));
     q.ans.forEach(function(x,j){h+='<label><span>$'+(j+1)+'</span><select id="'+pre+j+'"><option value="">Auswahl …</option>'+opts.map(function(o){return '<option'+(a&&a[j]===o?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select></label>'});
     h+='</div>';
+  } else if(q.typ==="mehrfach"){
+    if(q.code) h+='<pre class="code">'+hl(q.code)+'</pre>';
+    h+='<div class="ltmf">'+q.opts.map(function(o,i){return '<label><input type="checkbox" id="'+pre+i+'"'+(a&&a[i]?' checked':'')+'>'+(q.codeOpts?'<pre class="code">'+hl(o)+'</pre>':'<span>'+fmt(o)+'</span>')+'</label>'}).join("")+'</div><p class="sm mut">Mehrere Antworten können richtig sein. Falsch angekreuzte ziehen Punkte ab.</p>';
+  } else if(q.typ==="reihenfolge"){
+    if(q.code) h+='<pre class="code">'+hl(q.code)+'</pre>';
+    var ro=q._o||(q._o=shuffle(q.lines.map(function(l,i){return i})));
+    h+='<div class="ltz ltrf">'+q.lines.map(function(l,j){return '<label><span>'+(j+1)+'.</span><select id="'+pre+j+'"><option value="">Zeile wählen …</option>'+ro.map(function(k){return '<option value="'+k+'"'+(a&&a[j]===q.lines[k]?' selected':'')+'>'+esc(q.lines[k].replace(/\n/g,"  ⏎  "))+'</option>'}).join("")+'</select></label>'}).join("")+'</div>';
+  } else if(q.typ==="code"){
+    h+=(q.code?'<pre class="code">'+hl(q.code)+'</pre>':'')+'<textarea class="ltcodeed" id="'+pre+'0" rows="'+Math.max(8,(a||q.start).split("\n").length+3)+'" spellcheck="false" autocapitalize="off">'+esc(a==null?q.start:a)+'</textarea>';
   } else if(q.typ==="ausgabe"){
     h+='<pre class="code">'+hl(q.code)+'</pre><input class="ltans" id="'+pre+'0" placeholder="Deine Antwort" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(a==null?"":a)+'"><p class="sm mut">Genau die Ausgabe eintippen (Zahl oder Text).</p>';
   } else {
@@ -633,7 +661,9 @@ function body(q,pre,a){
 function read(q,pre){
   if(q.typ==="luecke") return q.b.map(function(x,i){var e=document.getElementById(pre+i);return e?e.value:""});
   if(q.typ==="zuordnung") return q.ans.map(function(x,i){var e=document.getElementById(pre+i);return e?e.value:""});
-  if(q.typ==="ausgabe"){var e=document.getElementById(pre+"0");return e?e.value:""}
+  if(q.typ==="ausgabe"||q.typ==="code"){var e=document.getElementById(pre+"0");return e?e.value:""}
+  if(q.typ==="mehrfach") return q.opts.map(function(o,i){var e=document.getElementById(pre+i);return !!(e&&e.checked)});
+  if(q.typ==="reihenfolge") return q.lines.map(function(l,i){var e=document.getElementById(pre+i);return e&&e.value!==""?q.lines[+e.value]:""});
   var r=document.querySelector('input[name="'+pre+'"]:checked');return r?r.value==="true":null;
 }
 function feedback(q,a,g,nurLsg){
@@ -643,6 +673,15 @@ function feedback(q,a,g,nurLsg){
     h+='<p class="sm">Lösung'+(q.b.some(function(x){return x.length>1})?' (auch andere korrekte Varianten zählen)':'')+':</p><pre class="code">'+q.code.split("__").map(function(s,k,all){return hl(s)+(k<all.length-1?'<mark class="'+(g.parts[k]?"ok":"no")+'">'+esc(q.b[k][0])+'</mark>':"")}).join("")+'</pre>';
   } else if(q.typ==="zuordnung"){
     h+='<ul class="ltres">'+q.ans.map(function(x,j){return '<li class="'+(g.parts[j]?"ok":"no")+'">$'+(j+1)+': <code>'+esc(Array.isArray(x)?x.join(" oder "):x)+'</code>'+(g.parts[j]?"":' <span class="mut">(deine Wahl: '+esc(a&&a[j]||"–")+')</span>')+'</li>'}).join("")+'</ul>';
+  } else if(q.typ==="mehrfach"){
+    h+='<ul class="ltres">'+q.opts.map(function(o,i){var r=q.richtig.indexOf(i)>=0, sel=!!(a&&a[i]);return '<li class="'+(r?"ok":sel?"no":"")+'">'+(r?"✓ richtig":"✗ falsch")+(sel?" · angekreuzt":"")+(q.codeOpts?'<pre class="code">'+hl(o)+'</pre>':': '+fmt(o))+'</li>'}).join("")+'</ul>';
+  } else if(q.typ==="reihenfolge"){
+    h+='<p class="sm">Richtige Reihenfolge'+(q.wrap?' (eine andere Reihenfolge, die dasselbe tut, zählt auch)':'')+':</p><pre class="code">'+q.lines.map(function(l,i){return '<mark class="'+(g.parts[i]?"ok":"no")+'">'+(i+1)+'.</mark> '+hl(l)}).join("\n")+'</pre>';
+  } else if(q.typ==="code"){
+    if(g.msg) h+='<p>'+esc(g.msg)+'</p>';
+    if(g.n) h+='<p>'+g.okc+' von '+g.n+' Tests bestanden.</p>';
+    if(g.first) h+='<p class="sm">Test'+(g.first.inp.length?' mit Eingabe '+esc(g.first.inp.join(", ")):'')+' – erwartet:</p><pre class="code">'+esc(g.first.soll||"")+'</pre><p class="sm">'+(g.first.err?'Fehler: '+esc(g.first.err):'deine Ausgabe:')+'</p>'+(g.first.err?'':'<pre class="code">'+esc(g.first.ist||"")+'</pre>');
+    h+='<details class="sold"'+(nurLsg?' open':'')+'><summary>Musterlösung</summary><pre class="code">'+hl(q.loesung)+'</pre></details>';
   } else if(q.typ==="ausgabe"){
     h+='<p>Richtige Ausgabe: <code>'+esc(q.soll)+'</code>'+(full?"":' · deine Antwort: <code>'+esc(a||"–")+'</code>')+'</p>';
   } else h+='<p>Richtig ist <b>'+(q.ok?"True":"False")+'</b>.</p>';
@@ -656,7 +695,10 @@ var CSS='.ltq{font-size:15.5px;line-height:1.6;margin:.2rem 0 .6rem}.ltin{font:i
 'mark.ok{background:var(--ok-bg);color:var(--ok);border-radius:4px;padding:0 3px;font-weight:600}mark.no{background:var(--bad-bg);color:var(--bad);border-radius:4px;padding:0 3px;font-weight:600}'+
 '.ltres{margin:.3rem 0 .5rem 1.2rem}.ltres li.ok{color:var(--ok)}.ltres li.no{color:var(--bad)}.ltmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:.2rem 0 .8rem}'+
 '.ltbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem 1rem;margin-bottom:1rem}'+
-'.ltwarn{font-size:13px;color:var(--muted);margin-top:1rem}';
+'.ltwarn{font-size:13px;color:var(--muted);margin-top:1rem}'+
+'.ltmf{display:grid;gap:8px;margin:0 0 .4rem}.ltmf label{display:flex;gap:10px;align-items:flex-start;padding:.55rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}.ltmf input{margin-top:.3rem}.ltmf pre.code{margin:0;flex:1;padding:.4rem .7rem;font-size:13px}'+
+'.ltrf select{min-width:min(420px,75vw)}.ltcodeed{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.5;padding:.7rem .9rem;border:1px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);margin:0 0 1rem;tab-size:2}'+
+'.ltres pre.code{margin:.2rem 0 .4rem}.mtsec{margin-top:1.4rem}';
 var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
 
 /* ---------- Seiten ---------- */
@@ -670,13 +712,37 @@ window.ltHome=function(){
   h+='<p class="lead">Fragen im Stil der PS-Livetests: Lücken im Code füllen, $x-Stellen zuordnen, Ausgabe vorhersagen und „gültiger Java-Code?“. Jede Frage hat eine Zeitangabe wie im Test.</p>';
   h+='<div class="fbx tip"><b>Testlauf wie im Livetest</b><p>Zufällige Fragen, eine pro Seite, <b>kein Zurück</b>, Gesamtzeit aus den Minutenangaben. Am Ende Punkte, Note und alle Lösungen.'+(best!=null?' Bestes Ergebnis bisher: '+best+' %.':'')+'</p><div class="row" style="margin-top:.6rem">'+[6,10,15].map(function(n,i){return '<button class="btn'+(i===1?" pr":"")+'" data-n="'+n+'">'+n+' Fragen</button>'}).join("")+'</div><p style="margin-top:.8rem"><b>Nur Folien 113–133</b> (binäre Suche, Schleifenfehler, Overflow, Klassen, Methoden, return) – '+F.filter(function(q){return q.f113}).length+' Fragen:</p><div class="row" style="margin-top:.4rem">'+[6,10,15].map(function(n){return '<button class="btn" data-n="'+n+'" data-f="1">'+n+' Fragen</button>'}).join("")+'</div></div>';
   ["luecke","zuordnung","ausgabe","gueltig"].forEach(function(t){
-    var L=F.filter(function(q){return q.typ===t});
+    var L=F.filter(function(q){return q.typ===t&&!q.mt&&!q.vb});
     h+='<h2 class="sec">'+TYP[t]+' <span class="mut sm">'+L.length+' Fragen</span></h2><div class="topics">';
     L.forEach(function(q){var k=F.indexOf(q)+1;h+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':k)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+(q.f113?'<span class="stat" style="margin-right:6px">Folien 113–133</span>':'')+q.min+' min'+(t==="gueltig"&&!q.voll?' · '+esc(q.code.split("\n")[0]):'')+'</p></div></a>'});
     h+='</div>';
   });
+  var VB={};F.forEach(function(q){if(q.vb)(VB[q.vb]=VB[q.vb]||[]).push(q)});
+  var VBT={"06":"Arrays & Methoden","07":"2D-Arrays & Klassen mit Arrays","08":"Vererbung"};
+  if(Object.keys(VB).length){
+    var hv='<h2 class="sec mtsec">Vorbereitung auf Test 6, 7 und 8</h2><p class="sm mut">Neue Fragen im Stil der Mini-Tests 06–08 aus dem PDF. „Übungstest“ zieht jedes Mal andere Fragen (inkl. der Original-Fragen aus dem PDF) – mehrmals machen lohnt sich.</p>';
+    Object.keys(VB).sort().forEach(function(k){
+      var L=VB[k], pool=L.concat(F.filter(function(q){return q.mt===k}));
+      hv+='<h3 style="margin:1.1rem 0 .5rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center">Test '+(+k)+' · '+esc(VBT[k]||"")+' <span class="mut sm">'+pool.length+' Fragen</span><button class="btn pr" style="padding:6px 14px;font-size:14px" data-vb="'+k+'">Übungstest (5 Fragen)</button></h3><div class="topics">';
+      L.forEach(function(q,i){hv+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':i+1)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+TYP[q.typ]+' · '+q.min+' min</p></div></a>'});
+      hv+='</div>';
+    });
+    h=h.replace('<h2 class="sec">',hv+'<h2 class="sec mtsec">Allgemeine Livetest-Fragen</h2><h2 class="sec">');
+  }
+  var MT={};F.forEach(function(q){if(q.mt)(MT[q.mt]=MT[q.mt]||[]).push(q)});
+  if(Object.keys(MT).length){
+    h+='<h2 class="sec mtsec">Mini-Tests aus dem PS-PDF</h2><p class="sm mut">Alle Fragen aus PS_miniTestFragen2020.pdf, umgestellt auf IO.println/IO.readln. Das PDF zeigt einen bewerteten Versuch – die Lösungen hier sind neu erarbeitet und mit Java geprüft (einige Antworten im PDF sind falsch).</p>';
+    Object.keys(MT).sort().forEach(function(k){
+      var L=MT[k], mn=L.reduce(function(x,q){return x+q.min},0);
+      h+='<h3 style="margin:1.1rem 0 .5rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center">Test '+k+' <span class="mut sm">'+L.length+' Fragen · '+mn+' min'+(L[0].mthinweis?' · '+esc(L[0].mthinweis):'')+'</span><button class="btn" style="padding:6px 14px;font-size:14px" data-mt="'+k+'">Test nachspielen</button></h3><div class="topics">';
+      L.forEach(function(q,i){h+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':i+1)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+TYP[q.typ]+' · '+q.min+' min</p></div></a>'});
+      h+='</div>';
+    });
+  }
   app.innerHTML=h;
   app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n,!!b.dataset.f)}});
+  app.querySelectorAll("[data-vb]").forEach(function(b){b.onclick=function(){var k=b.dataset.vb,pool=shuffle(F.filter(function(q){return q.vb===k||q.mt===k}));var pick5=[],ty={};pool.forEach(function(q){if(pick5.length<5&&!ty[q.typ]){ty[q.typ]=1;pick5.push(q)}});pool.forEach(function(q){if(pick5.length<5&&pick5.indexOf(q)<0)pick5.push(q)});ltStartIds(pick5.map(function(q){return q.id}))}});
+  app.querySelectorAll("[data-mt]").forEach(function(b){b.onclick=function(){ltStartIds(MT[b.dataset.mt].map(function(q){return q.id}))}});
 };
 window.ltShow=function(id){
   setAccent("java");
@@ -690,7 +756,7 @@ window.ltShow=function(id){
   function check(show){
     var a=read(q,"lq"), g=grade(q,a);
     var nur=show&&g.pts<1;
-    if(nur){a=null;g={pts:1,parts:(q.b||q.ans||[]).map(function(){return true})}}
+    if(nur){a=null;g={pts:1,parts:(q.b||q.ans||q.lines||[]).map(function(){return true})}}
     document.getElementById("ltfb").innerHTML=feedback(q,a,g,nur);
     if(nur) return;
     if(g.pts===1){var ok=store("lt_ok")||{};ok[q.id]=1;store("lt_ok",ok)}
@@ -701,12 +767,17 @@ window.ltShow=function(id){
 };
 function pick(n,nur113){
   /* gemischt wie im Test: alle vier Typen, Rest zufällig */
-  var by={luecke:[],zuordnung:[],ausgabe:[],gueltig:[]};F.forEach(function(q){if(!nur113||q.f113)by[q.typ].push(q)});
+  var by={luecke:[],zuordnung:[],ausgabe:[],gueltig:[]};F.forEach(function(q){if((!nur113||q.f113)&&by[q.typ])by[q.typ].push(q)});
   var out=[];Object.keys(by).forEach(function(t){by[t]=shuffle(by[t]);if(by[t].length)out.push(by[t].shift())});
   var rest=shuffle([].concat(by.luecke,by.zuordnung,by.ausgabe,by.gueltig));
   out=out.concat(rest.slice(0,Math.max(0,n-out.length)));
   var order={gueltig:0,ausgabe:1,zuordnung:2,luecke:3};
   return shuffle(out).sort(function(a,b){return order[a.typ]-order[b.typ]}).map(function(q){return q.id});
+}
+function ltStartIds(ids){
+  var sec=ids.reduce(function(s,id){return s+qById(id).min*60},0);
+  LT.s={ids:ids,i:0,ans:[],end:Date.now()+sec*1000,sec:sec};
+  location.hash="#/java/livetest/test";
 }
 function ltStart(n,nur113){
   var ids=pick(n,nur113), sec=ids.reduce(function(s,id){return s+qById(id).min*60},0);
@@ -741,7 +812,7 @@ window.ltResult=function(){
   h+='<div class="th"><span class="tag">Testlauf</span><h1>'+pct+' % · Note '+note+'</h1></div><p class="lead">'+(Math.round(pts*10)/10)+' von '+G.length+' Punkten. Teilpunkte bei Lückentext und Zuordnung pro richtiger Stelle. (Notengrenzen wie im Prüfungsmodus – nur zur Orientierung.)</p><div class="prlist">';
   G.forEach(function(r,i){
     var cls=r.g.pts===1?"ok":r.g.pts>0?"part":"bad";
-    h+='<details class="prr '+cls+'"><summary><span class="tic"></span><span class="prt">'+(i+1)+'. '+esc(r.q.titel)+' <span class="mut sm">· '+TYP[r.q.typ]+'</span></span><b>'+Math.round(r.g.pts*100)+' %</b></summary><div class="prbody">'+body(r.q,"rs"+i,r.a).replace(/<(input|select)/g,'<$1 disabled')+feedback(r.q,r.a,r.g)+'<p class="sm"><a href="#/java/livetest/'+r.q.id+'">Diese Frage einzeln üben →</a></p></div></details>';
+    h+='<details class="prr '+cls+'"><summary><span class="tic"></span><span class="prt">'+(i+1)+'. '+esc(r.q.titel)+' <span class="mut sm">· '+TYP[r.q.typ]+'</span></span><b>'+Math.round(r.g.pts*100)+' %</b></summary><div class="prbody">'+body(r.q,"rs"+i,r.a).replace(/<(input|select|textarea)/g,'<$1 disabled')+feedback(r.q,r.a,r.g)+'<p class="sm"><a href="#/java/livetest/'+r.q.id+'">Diese Frage einzeln üben →</a></p></div></details>';
   });
   h+='</div><div class="row" style="margin-top:1.5rem"><a class="btn pr" href="#/java/livetest">Zurück zur Übersicht</a></div>';
   app.innerHTML=h;
