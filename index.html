@@ -469,12 +469,13 @@ function subject(f){
   h += '<div class="th"><span class="tag">Fach</span><h1>'+esc(F.name)+'</h1></div>';
   if(f==="java"&&window.UEBUNG&&window.ABLAUF){
     var nSolved=Object.keys(ueSolved()).length, hist=store("pr_hist")||[], last=hist.length?hist[hist.length-1].pct:null;
-    var M=[["1 · Lesen","📖","Begriffe & Quiz","Alle Themen der VO mit Begriffen zum Nachlesen und Quizfragen.",F.themen.length+" Themen","javascript:void 0",' data-scroll="themen"'],
+    var M=[];
+    if(window.LTF) M.push(["PS-Tests (Proseminar)","🎯","Test 6, 7, 8 vorbereiten · alte PS-Tests nachspielen","Übungstests im Format der Livetests, die alten Mini-Tests 01–08 mit Lösungen und Livetest-Fragen nach Typ.",LTF.fragen.length+" Fragen","#/java/livetest",' style="grid-column:1/-1;border-top-color:var(--miss)"']);
+    M=M.concat([["1 · Lesen","📖","Begriffe & Quiz","Alle Themen der VO mit Begriffen zum Nachlesen und Quizfragen.",F.themen.length+" Themen","javascript:void 0",' data-scroll="themen"'],
            ["2 · Verstehen","▶","Programme Schritt für Schritt","Beispielprogramme Zeile für Zeile durchklicken: Code, Variablen, Konsole und Erklärung.",ABLAUF.progs.length+" Programme","#/java/ablauf",""],
            ["3 · Üben","✎","Selbst programmieren","Code selbst schreiben, der Trainer prüft ihn sofort und erklärt Fehler.",UEBUNG.aufgaben.length+" Aufgaben"+(nSolved?" · "+nSolved+" gelöst":""),"#/java/ueben",""],
-           ["4 · Testen","⏱","Prüfungsmodus","Zufällige Aufgaben mit Zeitlimit und ohne Tipps – am Ende Punkte und Note.",last!=null?"Zuletzt: "+last+" %":"5–15 Aufgaben","#/java/pruefung",""]];
+           ["4 · Testen","⏱","Prüfungsmodus","Zufällige Programmier-Aufgaben aus dem Trainer mit Zeitlimit und ohne Tipps – am Ende Punkte und Note.",last!=null?"Zuletzt: "+last+" %":"5–15 Aufgaben","#/java/pruefung",""]]);
     h += '<div class="modes">'+M.map(function(m){return '<a class="mode" href="'+m[5]+'"'+m[6]+'><span class="mstep">'+m[0]+'</span><span class="mic">'+m[1]+'</span><b>'+m[2]+'</b><span class="mt">'+m[3]+'</span><span class="stat">'+m[4]+'</span></a>'}).join("")+'</div>';
-    if(window.LTF) h += '<a class="callout" href="#/java/livetest" style="margin-top:12px"><span class="ic">☑</span><div><b>Livetest-Fragen</b><span class="t">Wie im PS-Livetest: Lücken füllen, $x zuordnen, Ausgabe vorhersagen, „gültiger Java-Code?“ – '+LTF.fragen.length+' Fragen, auch als Testlauf mit Zeitlimit.</span></div></a>';
     h += '<details class="themen" id="themen"'+(window.JAVA_OPEN?' open':'')+'><summary><span>📖 Themen – Begriffe & Quiz</span><span class="mut sm">'+F.themen.length+' Themen · '+count(f,"terms")+' Begriffe · '+count(f,"quiz")+' Fragen</span></summary>';
   }
   if(f==="linux"&&window.PRAXIS){
@@ -1221,7 +1222,7 @@ function route(){
   else if(f==="java"&&p[1]==="ablauf"&&window.ABLAUF){ if(p[2]) abShow(p[2]); else abList(); }
   else if(f==="java"&&p[1]==="ueben"&&window.UEBUNG&&window.MJ){ if(p[2]) ueShow(p[2]); else ueList(); }
   else if(f==="java"&&p[1]==="pruefung"&&window.UEBUNG&&window.MJ){ if(p[2]==="laeuft") prRun(); else if(p[2]==="ergebnis") prResult(); else prSetup(); }
-  else if(f==="java"&&p[1]==="livetest"&&window.LTF){ if(p[2]==="test") ltRun(); else if(p[2]==="ergebnis") ltResult(); else if(p[2]) ltShow(p[2]); else ltHome(); }
+  else if(f==="java"&&p[1]==="livetest"&&window.LTF){ if(p[2]==="test") ltRun(); else if(p[2]==="ergebnis") ltResult(); else if(/^(vorbereitung|minitests|fragen)$/.test(p[2]||"")) ltList(p[2]); else if(p[2]) ltShow(p[2]); else ltHome(); }
   else if(f==="linux"&&p[1]==="praxis"&&window.PRAXIS){ if(p[2]==="lauf") pxRun(false); else if(p[2]==="drill") pxRun(true); else pxHome(); }
   else if(f==="linux"&&p[1]==="offen"&&window.OFFEN){ if(p[2]) ofShow(p[2]); else ofHome(); }
   else if(FACH[f]){

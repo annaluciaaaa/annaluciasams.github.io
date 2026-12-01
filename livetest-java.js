@@ -698,60 +698,80 @@ var CSS='.ltq{font-size:15.5px;line-height:1.6;margin:.2rem 0 .6rem}.ltin{font:i
 '.ltwarn{font-size:13px;color:var(--muted);margin-top:1rem}'+
 '.ltmf{display:grid;gap:8px;margin:0 0 .4rem}.ltmf label{display:flex;gap:10px;align-items:flex-start;padding:.55rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}.ltmf input{margin-top:.3rem}.ltmf pre.code{margin:0;flex:1;padding:.4rem .7rem;font-size:13px}'+
 '.ltrf select{min-width:min(420px,75vw)}.ltcodeed{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.5;padding:.7rem .9rem;border:1px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);margin:0 0 1rem;tab-size:2}'+
-'.ltres pre.code{margin:.2rem 0 .4rem}.mtsec{margin-top:1.4rem}';
+'.ltres pre.code{margin:.2rem 0 .4rem}.mtsec{margin-top:1.4rem}'+
+'.vbcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:1rem 1.1rem;margin-bottom:12px}.vbhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.vbhead h2{font-size:18px;font-weight:600;margin:.1rem 0}.vbhead .mstep{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}.vbcard details.themen{margin-top:.8rem;border:none;background:var(--soft)}';
 var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
 
 /* ---------- Seiten ---------- */
-var CR=function(x){return crumbs([[FACH.java.name,"#/java"],["Livetest-Fragen","#/java/livetest"]].concat(x?[[x]]:[]))};
+var GN={vorbereitung:"Test 6–8 vorbereiten",minitests:"Alte PS-Tests 01–08",fragen:"Fragen nach Typ"};
+var VBT={"06":"Arrays & Methoden","07":"2D-Arrays & Klassen mit Arrays","08":"Vererbung"};
+function groupOf(q){return q.vb?"vorbereitung":q.mt?"minitests":"fragen"}
+function groupList(g){return F.filter(function(q){return groupOf(q)===g})}
+var CR=function(){var x=[[FACH.java.name,"#/java"],["PS-Tests","#/java/livetest"]];for(var i=0;i<arguments.length;i++)x.push(arguments[i]);return crumbs(x)};
 window.ltStop=function(){if(LT.timer){clearInterval(LT.timer);LT.timer=null}};
 var LT={};
+function okMap(){return store("lt_ok")||{}}
+function nOk(L){var ok=okMap();return L.filter(function(q){return ok[q.id]}).length}
+function qLink(q,i,ok,extra){return '<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':i+1)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+(extra||'')+TYP[q.typ]+' · '+q.min+' min</p></div></a>'}
+function fold(title,sub,inner,open){return '<details class="themen"'+(open?' open':'')+'><summary><span>'+title+'</span><span class="mut sm">'+sub+'</span></summary><div class="topics">'+inner+'</div></details>'}
+function randBox(){
+  var best=store("lt_best");
+  return '<div class="fbx tip"><b>Zufälliger Testlauf</b><p>Eine Frage pro Seite, <b>kein Zurück</b>, Zeitlimit wie im Test. Am Ende Punkte, Note und alle Lösungen.'+(best!=null?' Bestes Ergebnis bisher: '+best+' %.':'')+'</p><div class="row" style="margin-top:.6rem"><span class="sm" style="min-width:9em">Alles gemischt:</span>'+[6,10,15].map(function(n,i){return '<button class="btn'+(i===1?" pr":"")+'" data-n="'+n+'">'+n+' Fragen</button>'}).join("")+'</div><div class="row" style="margin-top:.5rem"><span class="sm" style="min-width:9em">Nur Folien 113–133:</span>'+[6,10,15].map(function(n){return '<button class="btn" data-n="'+n+'" data-f="1">'+n+' Fragen</button>'}).join("")+'</div></div>';
+}
+function vbStart(k){var pool=shuffle(F.filter(function(q){return q.vb===k||q.mt===k}));var p5=[],ty={};pool.forEach(function(q){if(p5.length<5&&!ty[q.typ]){ty[q.typ]=1;p5.push(q)}});pool.forEach(function(q){if(p5.length<5&&p5.indexOf(q)<0)p5.push(q)});ltStartIds(p5.map(function(q){return q.id}))}
+function bind(){
+  app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n,!!b.dataset.f)}});
+  app.querySelectorAll("[data-vb]").forEach(function(b){b.onclick=function(){vbStart(b.dataset.vb)}});
+  app.querySelectorAll("[data-mt]").forEach(function(b){b.onclick=function(){ltStartIds(F.filter(function(q){return q.mt===b.dataset.mt}).map(function(q){return q.id}))}});
+}
 window.ltHome=function(){
   setAccent("java");
-  var ok=store("lt_ok")||{}, best=store("lt_best"), h=CR();
-  h+='<div class="th"><span class="tag">Java</span><h1>Livetest-Fragen</h1></div>';
-  h+='<p class="lead">Fragen im Stil der PS-Livetests: Lücken im Code füllen, $x-Stellen zuordnen, Ausgabe vorhersagen und „gültiger Java-Code?“. Jede Frage hat eine Zeitangabe wie im Test.</p>';
-  h+='<div class="fbx tip"><b>Testlauf wie im Livetest</b><p>Zufällige Fragen, eine pro Seite, <b>kein Zurück</b>, Gesamtzeit aus den Minutenangaben. Am Ende Punkte, Note und alle Lösungen.'+(best!=null?' Bestes Ergebnis bisher: '+best+' %.':'')+'</p><div class="row" style="margin-top:.6rem">'+[6,10,15].map(function(n,i){return '<button class="btn'+(i===1?" pr":"")+'" data-n="'+n+'">'+n+' Fragen</button>'}).join("")+'</div><p style="margin-top:.8rem"><b>Nur Folien 113–133</b> (binäre Suche, Schleifenfehler, Overflow, Klassen, Methoden, return) – '+F.filter(function(q){return q.f113}).length+' Fragen:</p><div class="row" style="margin-top:.4rem">'+[6,10,15].map(function(n){return '<button class="btn" data-n="'+n+'" data-f="1">'+n+' Fragen</button>'}).join("")+'</div></div>';
-  ["luecke","zuordnung","ausgabe","gueltig"].forEach(function(t){
-    var L=F.filter(function(q){return q.typ===t&&!q.mt&&!q.vb});
-    h+='<h2 class="sec">'+TYP[t]+' <span class="mut sm">'+L.length+' Fragen</span></h2><div class="topics">';
-    L.forEach(function(q){var k=F.indexOf(q)+1;h+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':k)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+(q.f113?'<span class="stat" style="margin-right:6px">Folien 113–133</span>':'')+q.min+' min'+(t==="gueltig"&&!q.voll?' · '+esc(q.code.split("\n")[0]):'')+'</p></div></a>'});
-    h+='</div>';
-  });
-  var VB={};F.forEach(function(q){if(q.vb)(VB[q.vb]=VB[q.vb]||[]).push(q)});
-  var VBT={"06":"Arrays & Methoden","07":"2D-Arrays & Klassen mit Arrays","08":"Vererbung"};
-  if(Object.keys(VB).length){
-    var hv='<h2 class="sec mtsec">Vorbereitung auf Test 6, 7 und 8</h2><p class="sm mut">Neue Fragen im Stil der Mini-Tests 06–08 aus dem PDF. „Übungstest“ zieht jedes Mal andere Fragen (inkl. der Original-Fragen aus dem PDF) – mehrmals machen lohnt sich.</p>';
-    Object.keys(VB).sort().forEach(function(k){
-      var L=VB[k], pool=L.concat(F.filter(function(q){return q.mt===k}));
-      hv+='<h3 style="margin:1.1rem 0 .5rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center">Test '+(+k)+' · '+esc(VBT[k]||"")+' <span class="mut sm">'+pool.length+' Fragen</span><button class="btn pr" style="padding:6px 14px;font-size:14px" data-vb="'+k+'">Übungstest (5 Fragen)</button></h3><div class="topics">';
-      L.forEach(function(q,i){hv+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':i+1)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+TYP[q.typ]+' · '+q.min+' min</p></div></a>'});
-      hv+='</div>';
+  var h=CR();
+  h+='<div class="th"><span class="tag">Java · Proseminar</span><h1>PS-Tests</h1></div>';
+  h+='<p class="lead">Alles für die Livetests im Proseminar – im gleichen Format wie im Test: Lücken füllen, zuordnen, Ausgabe vorhersagen, True/False, Mehrfachauswahl und kurze Methoden schreiben.</p>';
+  var V=groupList("vorbereitung"), M=groupList("minitests"), Q=groupList("fragen");
+  var C=[["Als Nächstes · wichtig","🎯","Test 6, 7, 8 vorbereiten","Übungstests zu den kommenden PS-Tests: Arrays & Methoden, 2D-Arrays & Klassen, Vererbung. Jeder Durchgang zieht andere Fragen.",V.length+" Fragen · "+nOk(V)+" gelöst","#/java/livetest/vorbereitung"],
+         ["Zum Nachspielen","📄","Alte PS-Tests 01–08","Die Mini-Tests aus dem PS-PDF mit richtigen Lösungen – einzeln üben oder einen ganzen Test mit Zeitlimit nachspielen.",M.length+" Fragen · "+nOk(M)+" gelöst","#/java/livetest/minitests"],
+         ["Zum Üben","☑","Fragen nach Typ","Lückentext, Zuordnung, Ausgabe, True/False – zu allen Kapiteln, auch nur zu den Folien 113–133. Mit zufälligem Testlauf.",Q.length+" Fragen · "+nOk(Q)+" gelöst","#/java/livetest/fragen"]];
+  h+='<div class="modes">'+C.map(function(m,i){return '<a class="mode" href="'+m[5]+'"'+(i===0?' style="grid-column:1/-1"':'')+'><span class="mstep">'+m[0]+'</span><span class="mic">'+m[1]+'</span><b>'+m[2]+'</b><span class="mt">'+m[3]+'</span><span class="stat">'+m[4]+'</span></a>'}).join("")+'</div>';
+  app.innerHTML=h; bind();
+};
+window.ltList=function(g){
+  setAccent("java");
+  var ok=okMap(), h=CR([GN[g]]);
+  if(g==="vorbereitung"){
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Test 6, 7, 8 vorbereiten</h1></div><p class="lead">Pro Test: <b>Übungstest</b> starten (5 zufällige Fragen, wie im echten Test) – mehrmals machen, jedes Mal kommen andere Fragen. Darunter alle Fragen zum Einzelüben.</p>';
+    ["06","07","08"].forEach(function(k){
+      var L=F.filter(function(q){return q.vb===k}), O=F.filter(function(q){return q.mt===k});
+      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">PS-Test '+(+k)+'</span><h2>'+esc(VBT[k])+'</h2><p class="sm mut">'+(L.length+O.length)+' Fragen ('+L.length+' neu + '+O.length+' aus dem alten Test '+k+') · '+nOk(L.concat(O))+' gelöst'+(k==="08"?' · Vererbung kam in der VO noch nicht dran':'')+'</p></div><button class="btn pr" data-vb="'+k+'">Übungstest starten</button></div>';
+      h+=fold("Alle Fragen einzeln",L.length+O.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join("")+O.map(function(q,i){return qLink(q,L.length+i,ok,'<span class="stat" style="margin-right:6px">alter Test '+k+'</span>')}).join(""))+'</div>';
     });
-    h=h.replace('<h2 class="sec">',hv+'<h2 class="sec mtsec">Allgemeine Livetest-Fragen</h2><h2 class="sec">');
-  }
-  var MT={};F.forEach(function(q){if(q.mt)(MT[q.mt]=MT[q.mt]||[]).push(q)});
-  if(Object.keys(MT).length){
-    h+='<h2 class="sec mtsec">Mini-Tests aus dem PS-PDF</h2><p class="sm mut">Alle Fragen aus PS_miniTestFragen2020.pdf, umgestellt auf IO.println/IO.readln. Das PDF zeigt einen bewerteten Versuch – die Lösungen hier sind neu erarbeitet und mit Java geprüft (einige Antworten im PDF sind falsch).</p>';
+  } else if(g==="minitests"){
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Alte PS-Tests 01–08</h1></div><p class="lead">Aus PS_miniTestFragen2020.pdf, umgestellt auf IO.println/IO.readln. Das PDF zeigt einen bewerteten Versuch – manche Antworten dort sind falsch; die Lösungen hier sind neu erarbeitet und mit Java geprüft.</p>';
+    var MT={};F.forEach(function(q){if(q.mt)(MT[q.mt]=MT[q.mt]||[]).push(q)});
+    var TH={"01":"Variablen, Typen, Ausgabe","02":"if, while","03":"Methoden, Schleifen","04":"Schleifen, do-while","05":"Arrays","06":"Arrays & Methoden","07":"2D-Arrays & Klassen","08":"Vererbung"};
     Object.keys(MT).sort().forEach(function(k){
       var L=MT[k], mn=L.reduce(function(x,q){return x+q.min},0);
-      h+='<h3 style="margin:1.1rem 0 .5rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center">Test '+k+' <span class="mut sm">'+L.length+' Fragen · '+mn+' min'+(L[0].mthinweis?' · '+esc(L[0].mthinweis):'')+'</span><button class="btn" style="padding:6px 14px;font-size:14px" data-mt="'+k+'">Test nachspielen</button></h3><div class="topics">';
-      L.forEach(function(q,i){h+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':i+1)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+TYP[q.typ]+' · '+q.min+' min</p></div></a>'});
-      h+='</div>';
+      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">Test '+k+'</span><h2>'+esc(TH[k]||"")+'</h2><p class="sm mut">'+L.length+' Fragen · '+mn+' min · '+nOk(L)+' gelöst</p></div><button class="btn" data-mt="'+k+'">Test nachspielen</button></div>'+fold("Fragen einzeln",L.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join(""))+'</div>';
+    });
+  } else {
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Fragen nach Typ</h1></div><p class="lead">Livetest-Fragen zu allen Kapiteln. Fragen mit dem Etikett „Folien 113–133“ gehören zum neuesten Stoff.</p>'+randBox();
+    ["luecke","zuordnung","ausgabe","gueltig"].forEach(function(t){
+      var L=F.filter(function(q){return q.typ===t&&groupOf(q)==="fragen"});
+      h+=fold(TYP[t],L.length+" Fragen · "+nOk(L)+" gelöst",L.map(function(q,i){return qLink(q,i,ok,q.f113?'<span class="stat" style="margin-right:6px">Folien 113–133</span>':'')}).join(""));
     });
   }
-  app.innerHTML=h;
-  app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n,!!b.dataset.f)}});
-  app.querySelectorAll("[data-vb]").forEach(function(b){b.onclick=function(){var k=b.dataset.vb,pool=shuffle(F.filter(function(q){return q.vb===k||q.mt===k}));var pick5=[],ty={};pool.forEach(function(q){if(pick5.length<5&&!ty[q.typ]){ty[q.typ]=1;pick5.push(q)}});pool.forEach(function(q){if(pick5.length<5&&pick5.indexOf(q)<0)pick5.push(q)});ltStartIds(pick5.map(function(q){return q.id}))}});
-  app.querySelectorAll("[data-mt]").forEach(function(b){b.onclick=function(){ltStartIds(MT[b.dataset.mt].map(function(q){return q.id}))}});
+  app.innerHTML=h; bind();
 };
 window.ltShow=function(id){
   setAccent("java");
-  var qi=-1;F.forEach(function(q,i){if(q.id===id)qi=i});
-  if(qi<0){location.hash="#/java/livetest";return}
-  var q=F[qi], h=CR(q.titel);
-  h+='<div class="ltmeta"><span class="stat">'+TYP[q.typ]+'</span><span class="stat">'+q.min+' min</span><span class="mut sm">Frage '+(qi+1)+' von '+F.length+'</span></div>';
+  var q=qById(id); if(!q){location.hash="#/java/livetest";return}
+  var g=groupOf(q), L=groupList(g), qi=L.indexOf(q);
+  var where=q.vb?"PS-Test "+(+q.vb)+" vorbereiten":q.mt?"Alter Test "+q.mt:TYP[q.typ];
+  var h=CR([GN[g],"#/java/livetest/"+g],[q.titel]);
+  h+='<div class="ltmeta"><span class="stat">'+esc(where)+'</span><span class="stat">'+TYP[q.typ]+'</span><span class="stat">'+q.min+' min</span><span class="mut sm">Frage '+(qi+1)+' von '+L.length+'</span></div>';
   h+='<div class="task" style="white-space:normal">'+body(q,"lq")+'<div class="row"><button class="btn pr" id="ltchk">Prüfen</button><button class="btn" id="ltsol">Lösung zeigen</button></div></div><div id="ltfb"></div>';
-  h+='<div class="pn">'+(qi>0?'<a href="#/java/livetest/'+F[qi-1].id+'"><small>← vorherige Frage</small>'+esc(F[qi-1].titel)+'</a>':'')+(qi<F.length-1?'<a class="nx" href="#/java/livetest/'+F[qi+1].id+'"><small>nächste Frage →</small>'+esc(F[qi+1].titel)+'</a>':'')+'</div>';
+  h+='<div class="pn">'+(qi>0?'<a href="#/java/livetest/'+L[qi-1].id+'"><small>← vorherige Frage</small>'+esc(L[qi-1].titel)+'</a>':'')+(qi<L.length-1?'<a class="nx" href="#/java/livetest/'+L[qi+1].id+'"><small>nächste Frage →</small>'+esc(L[qi+1].titel)+'</a>':'')+'</div>';
   app.innerHTML=h;
   function check(show){
     var a=read(q,"lq"), g=grade(q,a);
@@ -790,7 +810,7 @@ window.ltRun=function(){
   setAccent("java");
   var s=LT.s; if(!s){location.hash="#/java/livetest";return}
   if(s.i>=s.ids.length){location.hash="#/java/livetest/ergebnis";return}
-  var q=qById(s.ids[s.i]), h=CR("Testlauf");
+  var q=qById(s.ids[s.i]), h=CR(["Testlauf"]);
   h+='<div class="ltbar"><span>Frage <b>'+(s.i+1)+'</b> von '+s.ids.length+'</span><span class="prtime" id="lttime"></span></div>';
   h+='<div class="task" style="white-space:normal"><p style="font-weight:700;margin:0 0 .2rem">'+q.min+' min</p>'+body(q,"lt")+'<div class="row"><button class="btn pr" id="ltnext">'+(s.i<s.ids.length-1?"Weiter →":"Abgeben")+'</button></div></div>';
   h+='<p class="ltwarn">ⓘ Du kannst nicht zur vorherigen Frage zurück.</p>';
@@ -808,7 +828,7 @@ window.ltResult=function(){
   var pts=G.reduce(function(x,r){return x+r.g.pts},0), pct=Math.round(pts/G.length*1000)/10;
   if(!s.saved){s.saved=1;var b=store("lt_best");if(b==null||pct>b)store("lt_best",pct);var ok=store("lt_ok")||{};G.forEach(function(r){if(r.g.pts===1)ok[r.q.id]=1});store("lt_ok",ok)}
   var note=pct>=87.5?"1 (Sehr gut)":pct>=75?"2 (Gut)":pct>=62.5?"3 (Befriedigend)":pct>=50?"4 (Genügend)":"5 (Nicht genügend)";
-  var h=CR("Ergebnis");
+  var h=CR(["Ergebnis"]);
   h+='<div class="th"><span class="tag">Testlauf</span><h1>'+pct+' % · Note '+note+'</h1></div><p class="lead">'+(Math.round(pts*10)/10)+' von '+G.length+' Punkten. Teilpunkte bei Lückentext und Zuordnung pro richtiger Stelle. (Notengrenzen wie im Prüfungsmodus – nur zur Orientierung.)</p><div class="prlist">';
   G.forEach(function(r,i){
     var cls=r.g.pts===1?"ok":r.g.pts>0?"part":"bad";
