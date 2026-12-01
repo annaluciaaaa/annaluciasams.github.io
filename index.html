@@ -421,6 +421,7 @@ ul.pxf li{color:var(--muted)}
 <script src="uebungen-java-vektoren.js?v=2"></script>
 <script src="uebungen-java-kap56.js"></script>
 <script src="uebungen-java-kap7.js"></script>
+<script src="livetest-java.js"></script>
 <script>
 var ORDER = ["fs","dr","java","linux"];
 var L = "ABCDEFGH";
@@ -471,6 +472,7 @@ function subject(f){
            ["3 · Üben","✎","Selbst programmieren","Code selbst schreiben, der Trainer prüft ihn sofort und erklärt Fehler.",UEBUNG.aufgaben.length+" Aufgaben"+(nSolved?" · "+nSolved+" gelöst":""),"#/java/ueben",""],
            ["4 · Testen","⏱","Prüfungsmodus","Zufällige Aufgaben mit Zeitlimit und ohne Tipps – am Ende Punkte und Note.",last!=null?"Zuletzt: "+last+" %":"5–15 Aufgaben","#/java/pruefung",""]];
     h += '<div class="modes">'+M.map(function(m){return '<a class="mode" href="'+m[5]+'"'+m[6]+'><span class="mstep">'+m[0]+'</span><span class="mic">'+m[1]+'</span><b>'+m[2]+'</b><span class="mt">'+m[3]+'</span><span class="stat">'+m[4]+'</span></a>'}).join("")+'</div>';
+    if(window.LTF) h += '<a class="callout" href="#/java/livetest" style="margin-top:12px"><span class="ic">☑</span><div><b>Livetest-Fragen</b><span class="t">Wie im PS-Livetest: Lücken füllen, $x zuordnen, Ausgabe vorhersagen, „gültiger Java-Code?“ – '+LTF.fragen.length+' Fragen, auch als Testlauf mit Zeitlimit.</span></div></a>';
     h += '<details class="themen" id="themen"'+(window.JAVA_OPEN?' open':'')+'><summary><span>📖 Themen – Begriffe & Quiz</span><span class="mut sm">'+F.themen.length+' Themen · '+count(f,"terms")+' Begriffe · '+count(f,"quiz")+' Fragen</span></summary>';
   }
   if(f==="linux"&&window.PRAXIS){
@@ -1212,11 +1214,12 @@ function prResult(){
 function route(){
   var p=location.hash.replace(/^#\/?/,"").split("/").filter(Boolean);
   var f=p[0];
-  abStop(); if(typeof prStop==="function") prStop(); app.className="wrap"+(f==="java"&&((p[1]==="ablauf"||p[1]==="ueben")&&p[2]||p[1]==="pruefung"&&p[2])?" wide":"");
+  abStop(); if(typeof prStop==="function") prStop(); if(window.ltStop) ltStop(); app.className="wrap"+(f==="java"&&((p[1]==="ablauf"||p[1]==="ueben")&&p[2]||p[1]==="pruefung"&&p[2])?" wide":"");
   if(f==="alle"&&p[1]==="quiz") quiz({all:true});
   else if(f==="java"&&p[1]==="ablauf"&&window.ABLAUF){ if(p[2]) abShow(p[2]); else abList(); }
   else if(f==="java"&&p[1]==="ueben"&&window.UEBUNG&&window.MJ){ if(p[2]) ueShow(p[2]); else ueList(); }
   else if(f==="java"&&p[1]==="pruefung"&&window.UEBUNG&&window.MJ){ if(p[2]==="laeuft") prRun(); else if(p[2]==="ergebnis") prResult(); else prSetup(); }
+  else if(f==="java"&&p[1]==="livetest"&&window.LTF){ if(p[2]==="test") ltRun(); else if(p[2]==="ergebnis") ltResult(); else if(p[2]) ltShow(p[2]); else ltHome(); }
   else if(f==="linux"&&p[1]==="praxis"&&window.PRAXIS){ if(p[2]==="lauf") pxRun(false); else if(p[2]==="drill") pxRun(true); else pxHome(); }
   else if(f==="linux"&&p[1]==="offen"&&window.OFFEN){ if(p[2]) ofShow(p[2]); else ofHome(); }
   else if(FACH[f]){
