@@ -6,7 +6,7 @@ var R=String.raw, F=[];
 function lu(id,min,titel,text,code,b,e,main){F.push({id:id,typ:"luecke",min:min,titel:titel,text:text,code:code,b:b,e:e,main:main||""})}
 function zu(id,min,titel,text,code,opts,ans,e){F.push({id:id,typ:"zuordnung",min:min,titel:titel,text:text,code:code,opts:opts,ans:ans,e:e})}
 function au(id,min,titel,code,soll,e,voll){F.push({id:id,typ:"ausgabe",min:min,titel:titel,text:voll?"Welche Ausgabe erzeugt dieses Programm?":"Welche Ausgabe wird von diesem Programmfragment erzeugt?",code:code,soll:soll,e:e,voll:!!voll})}
-function gu(id,code,ok,e){F.push({id:id,typ:"gueltig",min:1,titel:"Gültiger Java-Code?",text:"Ist das folgende Programmfragment gültiger Java-Code?",code:code,ok:ok,e:e})}
+function gu(id,code,ok,e,voll){F.push({id:id,typ:"gueltig",min:1,titel:"Gültiger Java-Code?",text:voll?(/void main/.test(code)?"Ist das folgende Programm gültiger Java-Code (kompiliert es)?":"Ist diese Methode gültiger Java-Code?"):"Ist das folgende Programmfragment gültiger Java-Code?",code:code,ok:ok,e:e,voll:!!voll})}
 
 /* ---------- Lückentexte ---------- */
 lu("lt_max",5,"Maximum im Array","Die folgende Methode soll das Maximum aller Werte des übergebenen int-Arrays `arr` zurückgeben. Das Array enthält mindestens ein Element (`arr.length >= 1`). Ergänzen Sie die fehlenden Teile:",
@@ -329,6 +329,265 @@ gu("lt_g_finalspaet","final int N;\nN = 3;",true,"Eine lokale final-Variable dar
 gu("lt_g_int30","int i = 3.0;",false,"3.0 ist double; double → int nur mit Cast.");
 gu("lt_g_charstr","char c = \"a\";",false,"\"a\" ist ein String. char braucht einfache Anführungszeichen: 'a'.");
 
+/* ---------- Folien 113–133: binäre Suche, Schleifenfehler, Overflow, Kap. 7 ---------- */
+var N0=F.length;
+lu("lt_f_binsuche",5,"Binäre Suche (VO-Programm)","Ergänzen Sie die binäre Suche aus dem VO-Programm BinaereSuche. `werte` ist aufsteigend sortiert, die Methode liefert die Position von `gesucht` oder -1.",
+R`int suche(int[] werte, int gesucht) {
+  int links = 0, rechts = werte.length __;
+  int mitte = 0;
+  while (links __ rechts) {
+    mitte = (links + rechts) __ 2;
+    if (gesucht < werte[mitte])
+      rechts = __;
+    else if (gesucht > werte[mitte])
+      links = __;
+    else
+      links = __;   //gefunden: Schleife beenden
+  }
+  if (werte.length > 0 && werte[mitte] == gesucht)
+    return mitte;
+  return -1;
+}`,[["- 1"],["<="],["/"],["mitte - 1"],["mitte + 1"],["rechts + 1"]],
+"Startbereich ist das ganze Array (0 bis length - 1). Bei Treffer setzt das VO-Programm links = rechts + 1, damit die Bedingung links <= rechts falsch wird. Danach wird mit werte[mitte] == gesucht geprüft, ob wirklich gefunden wurde.",
+"void main() {\n  int[] a = {3, 4, 5, 8, 11, 14, 15, 18};\n  IO.println(suche(a, 11));\n  IO.println(suche(a, 3));\n  IO.println(suche(a, 18));\n  IO.println(suche(a, 7));\n  IO.println(suche(new int[]{}, 1));\n}");
+lu("lt_f_account",5,"Klasse Account (Folie 125–131)","Ergänzen Sie Klasse und Hauptprogramm so, dass `100.0` ausgegeben wird:",
+R`class Account {
+  double balance;
+  String name;
+
+  void deposit(double amount) {
+    if (amount >= 0)
+      balance = balance + __;
+    else
+      IO.println("Einzahlung unmoeglich");
+  }
+
+  __ getBalance() {
+    return __;
+  }
+}
+
+void main() {
+  Account myAccount = __ Account();
+  double now;
+  myAccount.__(100);
+  now = myAccount.__();
+  IO.println(now);
+}`,[["amount"],["double"],["balance"],["new"],["deposit"],["getBalance"]],
+"Der formale Parameter amount wird wie eine Variable benutzt. Methode mit Rückgabewert: Typ (double) statt void, Rumpf mit return. Ein void-Aufruf ist eine Anweisung, ein Aufruf mit Rückgabewert steht in der Zuweisung now = …");
+lu("lt_f_date",4,"Klasse Date (DateDemo)","Ergänzen Sie so, dass `Mai` ausgegeben wird:",
+R`__ Date {
+  int day;
+  __ month;
+  int year;
+}
+
+void main() {
+  Date today = new Date();
+  today.__ = 1;
+  today.month = __;
+  today.year = 2015;
+  Date anyDay = __;
+  anyDay.month = "Mai";
+  IO.println(today.month);
+}`,[["class"],["String"],["day"],["\"Februar\""],["today"]],
+"anyDay = today kopiert nur den Zeiger. Darum ändert anyDay.month = \"Mai\" auch today.month. (Für \"Februar\" zählt auch jeder andere String.)");
+lu("lt_f_max",3,"Methode mit zwei return (Folie 132)","Die Methode soll den größeren der beiden Werte liefern. Ergänzen Sie:",
+R`int max(int x, int y) {
+  if (x __ y)
+    __ x;
+  else
+    return __;
+}`,[[">"],["return"],["y"]],
+"In einer Methode dürfen mehrere return-Anweisungen stehen. Jede beendet den Aufruf sofort.",
+"void main() {\n  IO.println(max(3, 8));\n  IO.println(max(9, -1));\n  IO.println(max(4, 4));\n}");
+lu("lt_f_voidreturn",3,"return; in einer void-Methode","Für n = 0 soll nur `nicht definiert` erscheinen, sonst der Kehrwert 1/n als Kommazahl. Ergänzen Sie:",
+R`void druckeKehrwert(int n) {
+  if (n == 0) {
+    IO.println("nicht definiert");
+    __;
+  }
+  IO.println(__ / n);
+}`,[["return"],["1.0"]],
+"return; ohne Wert beendet eine void-Methode vorzeitig (Folie 133). 1.0 / n ist eine double-Division; mit 1 / n käme bei 4 nur 0 heraus.",
+"void main() {\n  druckeKehrwert(4);\n  druckeKehrwert(0);\n  druckeKehrwert(-2);\n}");
+lu("lt_f_endlos",4,"Endlosschleife ausschließen (Folie 115)","Die Methode soll zählen, nach wie vielen Monaten das Guthaben positiv ist. Ist die Rate nicht größer als die Gebühr, würde die Schleife nie enden – dann soll sofort -1 zurückkommen. Ergänzen Sie:",
+R`int monateBisPositiv(double guthaben, double rate, double gebuehr) {
+  if (rate __ gebuehr)
+    return -1;   //Zahlung zu gering
+  int anz = 0;
+  while (guthaben __ 0) {
+    guthaben = guthaben - gebuehr + rate;
+    anz__;
+  }
+  return anz;
+}`,[["<="],["<="],["++","+=1"]],
+"Die Schleife terminiert nur, wenn das Guthaben pro Monat wächst, also bei rate > gebuehr. Der seltene Fall rate <= gebuehr wird vorher ausgeschlossen – sonst Endlosschleife.",
+"void main() {\n  IO.println(monateBisPositiv(-100, 30, 5));\n  IO.println(monateBisPositiv(-10, 5, 5));\n  IO.println(monateBisPositiv(20, 3, 2));\n}");
+zu("lt_f_begriffe",3,"Begriffe zu Klassen und Methoden","Ordnen Sie den mit $x markierten Stellen im Kommentar den richtigen Begriff zu.",
+R`class Account {                   // Account: $1
+  double balance;                 // balance: $2
+
+  double getBalance() {           // double: $3
+    return balance;
+  }
+
+  void deposit(double amount) {   // amount: $4
+    balance = balance + amount;
+  }
+}
+
+void main() {
+  Account k = new Account();      // new Account(): $5
+  double howmuch = 20;
+  k.deposit(howmuch);             // howmuch: $6
+}`,["Klassenname","Instanzvariable (Attribut)","Rückgabetyp","formaler Parameter","Objekterzeugung","aktueller Parameter","Methodenrumpf","Methodenname","Konstante"],["Klassenname","Instanzvariable (Attribut)","Rückgabetyp","formaler Parameter","Objekterzeugung","aktueller Parameter"],
+"Formale Parameter stehen im Methodenkopf (amount), aktuelle Parameter werden beim Aufruf übergeben (howmuch). Variablen der Klasse heißen Attribute oder Instanzvariablen.");
+zu("lt_f_zeiger",3,"Zeiger auf dasselbe Objekt","Am Ende soll die Ausgabe `2` sein. "+Z0,
+R`class Date {
+  int day;
+}
+
+void main() {
+  Date today, anyDay;
+  today = $1 Date();
+  today.day = 1;
+  anyDay = $2;
+  anyDay.$3 = 2;
+  IO.println($4.day);
+}`,["new","today","anyDay","null","day","Date","2"],["new","today","day",["today","anyDay"]],
+"Nach anyDay = today zeigen beide Variablen auf dasselbe Objekt. Eine Änderung über anyDay sieht man auch über today. (Bei $4 wäre auch anyDay richtig.)");
+zu("lt_f_overflow",3,"Overflow und Division durch 0 (Folie 117)","Welchen Wert haben die Variablen bzw. was passiert? Ordnen Sie zu.",
+R`int a = Integer.MAX_VALUE + 1;   // a ist $1
+double b = 1.0 / 0;              // b ist $2
+double c = 0.0 / 0;              // c ist $3
+int n = 0;
+int d = 1 / n;                   // $4`,["-2147483648","2147483648","Infinity","NaN","0","Laufzeitfehler (ArithmeticException)","Compilerfehler"],["-2147483648","Infinity","NaN","Laufzeitfehler (ArithmeticException)"],
+"Ganze Zahlen laufen über („wrap around“). Gleitkomma liefert Infinity bzw. NaN (Not a Number). Ganzzahlige Division durch 0 löst eine ArithmeticException aus.");
+zu("lt_f_rueckgabe",3,"Passender Rückgabetyp","Setzen Sie bei jeder Methode den passenden Rückgabetyp ein. "+Z0,
+R`$1 istGerade(int n) {
+  return n % 2 == 0;
+}
+
+$2 halbe(int n) {
+  return n / 2.0;
+}
+
+$3 zeige(int n) {
+  IO.println(n);
+}
+
+$4 erstes(String s) {
+  return s.charAt(0);
+}`,["boolean","double","void","char","int","String"],["boolean","double","void","char"],
+"Der Typ von return-Ausdruck und Rückgabetyp muss zusammenpassen. n / 2.0 ist double, charAt liefert char. Ohne return-Wert: void.");
+au("lt_f_a_bin1",4,"Binäre Suche: Treffer",R`int[] werte = {3, 4, 5, 5, 8, 11, 14, 15, 15, 18};
+int gesucht = 15;
+int links = 0, rechts = werte.length - 1;
+int mitte = 0, schritte = 0;
+while (links <= rechts) {
+  mitte = (links + rechts) / 2;
+  if (gesucht < werte[mitte]) rechts = mitte - 1;
+  else if (gesucht > werte[mitte]) links = mitte + 1;
+  else links = rechts + 1;
+  schritte++;
+}
+IO.println(schritte * 10 + mitte);`,"27","Schritt 1: mitte = 4, 8 < 15 → links = 5. Schritt 2: mitte = 7, werte[7] = 15: gefunden. 2 · 10 + 7 = 27.");
+au("lt_f_a_bin2",4,"Binäre Suche: kein Treffer",R`int[] werte = {3, 4, 5, 5, 8, 11, 14, 15, 15, 18};
+int gesucht = 6;
+int links = 0, rechts = werte.length - 1;
+int schritte = 0;
+while (links <= rechts) {
+  int mitte = (links + rechts) / 2;
+  if (gesucht < werte[mitte]) rechts = mitte - 1;
+  else if (gesucht > werte[mitte]) links = mitte + 1;
+  else links = rechts + 1;
+  schritte++;
+}
+IO.println(schritte + " " + links + " " + rechts);`,"4 4 3","mitte 4 (8 > 6) → rechts 3. mitte 1 (4 < 6) → links 2. mitte 2 (5 < 6) → links 3. mitte 3 (5 < 6) → links 4. Jetzt links > rechts: 4 Schritte.");
+au("lt_f_a_over",3,"Overflow",R`int x = Integer.MAX_VALUE;
+x += 2;
+IO.println(x - Integer.MIN_VALUE);`,"1","MAX + 1 ist MIN, MAX + 2 ist MIN + 1. Minus MIN ergibt 1.");
+au("lt_f_a_inf",2,"Infinity",R`IO.println(5 / 0.0 + " " + 0 / 5);`,"Infinity 0","5 / 0.0 ist eine double-Division: Infinity. 0 / 5 ist ganz normal 0.");
+au("lt_f_a_off",3,"Off-by-one",R`int z = 0;
+for (int i = 0; i <= 10; i += 2)
+  z++;
+IO.println(z);`,"6","i = 0, 2, 4, 6, 8, 10 – mit <= ist die 10 dabei: 6 Durchläufe.");
+au("lt_f_a_double",3,"== bei Kommazahlen",R`double d = 0;
+for (int i = 0; i < 10; i++)
+  d += 0.1;
+IO.println(d == 1.0);`,"false","0.1 ist als double nicht exakt darstellbar; die Summe ist 0.9999999999999999. Darum Kommazahlen nicht mit == vergleichen (Folie 116).");
+au("lt_f_a_konto",4,"Zwei Variablen, ein Konto",R`class Account {
+  double balance;
+
+  void deposit(double amount) {
+    balance = balance + amount;
+  }
+
+  double getBalance() {
+    return balance;
+  }
+}
+
+void main() {
+  Account a = new Account();
+  Account b = new Account();
+  a.deposit(10);
+  b = a;
+  b.deposit(5);
+  IO.println(a.getBalance());
+}`,"15.0","Nach b = a zeigen beide auf das erste Konto (das zweite ist nicht mehr erreichbar). 10 + 5 = 15.0.",true);
+au("lt_f_a_reihe",3,"Reihenfolge der Aufrufe",R`int p(int x) {
+  IO.print("p" + x + " ");
+  return x * 2;
+}
+
+void main() {
+  int r = p(1) + p(3);
+  IO.println(r);
+}`,"p1 p3 8","Erst wird p(1) ausgeführt (gibt p1 aus, liefert 2), dann p(3) (p3, liefert 6). Danach println mit 8.",true);
+au("lt_f_a_voidret",3,"return; in einer Schleife",R`void f(int n) {
+  for (int i = 1; i <= n; i++) {
+    if (i * i > n)
+      return;
+    IO.print(i + " ");
+  }
+}
+
+void main() {
+  f(10);
+  IO.println("ende");
+}`,"1 2 3 ende","Bei i = 4 ist 16 > 10: return; beendet die ganze Methode (nicht nur die Schleife). Danach geht es in main weiter.",true);
+au("lt_f_a_null",2,"Standardwerte",R`class K {
+  String name;
+  int n;
+}
+
+void main() {
+  K k = new K();
+  IO.println(k.name + k.n);
+}`,"null0","Ein neues Objekt hat für String-Attribute null und für Zahlen 0.",true);
+var DCL="class Date {\n  int day;\n}\n\n";
+gu("lt_f_g_uninit",DCL+"void main() {\n  Date d;\n  d.day = 1;\n}",false,"d ist nur deklariert und hat keinen Wert – der Compiler meldet „variable d might not have been initialized“. Erst new erzeugt ein Objekt.",true);
+gu("lt_f_g_null",DCL+"void main() {\n  Date d = null;\n  d.day = 1;\n}",true,"Das ist gültiger Code (er kompiliert). Beim Ausführen gibt es aber eine NullPointerException, weil d auf kein Objekt zeigt.",true);
+gu("lt_f_g_voidwert","void f() {\n  return 1;\n}",false,"Eine void-Methode darf keinen Wert zurückgeben. Nur return; ist erlaubt.",true);
+gu("lt_f_g_missing","int f(int x) {\n  if (x > 0)\n    return 1;\n}",false,"Für x <= 0 gibt es kein return: „missing return statement“.",true);
+gu("lt_f_g_voidret","void f(int x) {\n  if (x < 0)\n    return;\n  IO.println(x);\n}",true,"return; in einer void-Methode beendet sie vorzeitig – erlaubt.",true);
+gu("lt_f_g_div0","int x = 1 / 0;",true,"Es kompiliert! Der Fehler (ArithmeticException) kommt erst beim Ausführen – ein Laufzeitfehler, kein Compilerfehler.");
+gu("lt_f_g_new","Date d = new Date;",false,"Nach dem Klassennamen gehören runde Klammern: new Date().");
+gu("lt_f_g_long","long big = 2147483648;",false,"Ganzzahlige Literale sind int, und 2147483648 ist um 1 zu groß. Richtig: 2147483648L.");
+gu("lt_f_g_maxplus","int m = Integer.MAX_VALUE + 1;",true,"Kompiliert ohne Fehler – das Ergebnis läuft einfach über und ist -2147483648.");
+gu("lt_f_g_ohneobj",R`class A {
+  void hallo() {
+    IO.println("Hallo");
+  }
+}
+
+void main() {
+  A.hallo();
+}`,false,"Eine Methode einer anderen Klasse braucht ein Objekt: A a = new A(); a.hallo(); (Folie 129).",true);
+F.forEach(function(q,i){if(i>=N0||/^lt_(binsuche|bruch|konto|a_obj)$/.test(q.id))q.f113=true});
+
 window.LTF={fragen:F};
 
 /* ---------- Bewertung ---------- */
@@ -345,7 +604,7 @@ function grade(q,a){
     }
     return {pts:parts.filter(Boolean).length/parts.length,parts:parts};
   }
-  if(q.typ==="zuordnung"){var p=q.ans.map(function(x,i){return !!a&&a[i]===x});return {pts:p.filter(Boolean).length/p.length,parts:p}}
+  if(q.typ==="zuordnung"){var p=q.ans.map(function(x,i){return !!a&&!!a[i]&&(Array.isArray(x)?x.indexOf(a[i])>=0:a[i]===x)});return {pts:p.filter(Boolean).length/p.length,parts:p}}
   if(q.typ==="ausgabe"){var v=String(a==null?"":a).trim().replace(/\s+/g," "),ok=v===q.soll;if(!ok&&v!==""&&!isNaN(v)&&!isNaN(q.soll))ok=Number(v)===Number(q.soll);return {pts:ok?1:0}}
   return {pts:a===q.ok?1:0};
 }
@@ -383,7 +642,7 @@ function feedback(q,a,g,nurLsg){
     var i=0;
     h+='<p class="sm">Lösung'+(q.b.some(function(x){return x.length>1})?' (auch andere korrekte Varianten zählen)':'')+':</p><pre class="code">'+q.code.split("__").map(function(s,k,all){return hl(s)+(k<all.length-1?'<mark class="'+(g.parts[k]?"ok":"no")+'">'+esc(q.b[k][0])+'</mark>':"")}).join("")+'</pre>';
   } else if(q.typ==="zuordnung"){
-    h+='<ul class="ltres">'+q.ans.map(function(x,j){return '<li class="'+(g.parts[j]?"ok":"no")+'">$'+(j+1)+': <code>'+esc(x)+'</code>'+(g.parts[j]?"":' <span class="mut">(deine Wahl: '+esc(a&&a[j]||"–")+')</span>')+'</li>'}).join("")+'</ul>';
+    h+='<ul class="ltres">'+q.ans.map(function(x,j){return '<li class="'+(g.parts[j]?"ok":"no")+'">$'+(j+1)+': <code>'+esc(Array.isArray(x)?x.join(" oder "):x)+'</code>'+(g.parts[j]?"":' <span class="mut">(deine Wahl: '+esc(a&&a[j]||"–")+')</span>')+'</li>'}).join("")+'</ul>';
   } else if(q.typ==="ausgabe"){
     h+='<p>Richtige Ausgabe: <code>'+esc(q.soll)+'</code>'+(full?"":' · deine Antwort: <code>'+esc(a||"–")+'</code>')+'</p>';
   } else h+='<p>Richtig ist <b>'+(q.ok?"True":"False")+'</b>.</p>';
@@ -409,15 +668,15 @@ window.ltHome=function(){
   var ok=store("lt_ok")||{}, best=store("lt_best"), h=CR();
   h+='<div class="th"><span class="tag">Java</span><h1>Livetest-Fragen</h1></div>';
   h+='<p class="lead">Fragen im Stil der PS-Livetests: Lücken im Code füllen, $x-Stellen zuordnen, Ausgabe vorhersagen und „gültiger Java-Code?“. Jede Frage hat eine Zeitangabe wie im Test.</p>';
-  h+='<div class="fbx tip"><b>Testlauf wie im Livetest</b><p>Zufällige Fragen, eine pro Seite, <b>kein Zurück</b>, Gesamtzeit aus den Minutenangaben. Am Ende Punkte, Note und alle Lösungen.'+(best!=null?' Bestes Ergebnis bisher: '+best+' %.':'')+'</p><div class="row" style="margin-top:.6rem">'+[6,10,15].map(function(n,i){return '<button class="btn'+(i===1?" pr":"")+'" data-n="'+n+'">'+n+' Fragen</button>'}).join("")+'</div></div>';
+  h+='<div class="fbx tip"><b>Testlauf wie im Livetest</b><p>Zufällige Fragen, eine pro Seite, <b>kein Zurück</b>, Gesamtzeit aus den Minutenangaben. Am Ende Punkte, Note und alle Lösungen.'+(best!=null?' Bestes Ergebnis bisher: '+best+' %.':'')+'</p><div class="row" style="margin-top:.6rem">'+[6,10,15].map(function(n,i){return '<button class="btn'+(i===1?" pr":"")+'" data-n="'+n+'">'+n+' Fragen</button>'}).join("")+'</div><p style="margin-top:.8rem"><b>Nur Folien 113–133</b> (binäre Suche, Schleifenfehler, Overflow, Klassen, Methoden, return) – '+F.filter(function(q){return q.f113}).length+' Fragen:</p><div class="row" style="margin-top:.4rem">'+[6,10,15].map(function(n){return '<button class="btn" data-n="'+n+'" data-f="1">'+n+' Fragen</button>'}).join("")+'</div></div>';
   ["luecke","zuordnung","ausgabe","gueltig"].forEach(function(t){
     var L=F.filter(function(q){return q.typ===t});
     h+='<h2 class="sec">'+TYP[t]+' <span class="mut sm">'+L.length+' Fragen</span></h2><div class="topics">';
-    L.forEach(function(q){var k=F.indexOf(q)+1;h+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':k)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+q.min+' min'+(t==="gueltig"?' · '+esc(q.code.split("\n")[0]):'')+'</p></div></a>'});
+    L.forEach(function(q){var k=F.indexOf(q)+1;h+='<a class="topic" href="#/java/livetest/'+q.id+'"><span class="num'+(ok[q.id]?' ok':'')+'">'+(ok[q.id]?'✓':k)+'</span><div><h3>'+esc(q.titel)+'</h3><p class="meta">'+(q.f113?'<span class="stat" style="margin-right:6px">Folien 113–133</span>':'')+q.min+' min'+(t==="gueltig"&&!q.voll?' · '+esc(q.code.split("\n")[0]):'')+'</p></div></a>'});
     h+='</div>';
   });
   app.innerHTML=h;
-  app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n)}});
+  app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n,!!b.dataset.f)}});
 };
 window.ltShow=function(id){
   setAccent("java");
@@ -440,17 +699,17 @@ window.ltShow=function(id){
   document.getElementById("ltsol").onclick=function(){check(true)};
   app.querySelectorAll(".ltin,.ltans").forEach(function(e){e.addEventListener("keydown",function(ev){if(ev.key==="Enter")check(false)})});
 };
-function pick(n){
+function pick(n,nur113){
   /* gemischt wie im Test: alle vier Typen, Rest zufällig */
-  var by={};F.forEach(function(q){(by[q.typ]=by[q.typ]||[]).push(q)});
-  var out=[];Object.keys(by).forEach(function(t){by[t]=shuffle(by[t]);out.push(by[t].shift())});
+  var by={luecke:[],zuordnung:[],ausgabe:[],gueltig:[]};F.forEach(function(q){if(!nur113||q.f113)by[q.typ].push(q)});
+  var out=[];Object.keys(by).forEach(function(t){by[t]=shuffle(by[t]);if(by[t].length)out.push(by[t].shift())});
   var rest=shuffle([].concat(by.luecke,by.zuordnung,by.ausgabe,by.gueltig));
   out=out.concat(rest.slice(0,Math.max(0,n-out.length)));
   var order={gueltig:0,ausgabe:1,zuordnung:2,luecke:3};
   return shuffle(out).sort(function(a,b){return order[a.typ]-order[b.typ]}).map(function(q){return q.id});
 }
-function ltStart(n){
-  var ids=pick(n), sec=ids.reduce(function(s,id){return s+qById(id).min*60},0);
+function ltStart(n,nur113){
+  var ids=pick(n,nur113), sec=ids.reduce(function(s,id){return s+qById(id).min*60},0);
   LT.s={ids:ids,i:0,ans:[],end:Date.now()+sec*1000,sec:sec};
   location.hash="#/java/livetest/test";
 }
