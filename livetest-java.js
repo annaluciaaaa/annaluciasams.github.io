@@ -1,4 +1,4 @@
-/* Livetest-Fragen im Stil der PS-Livetests (Fotos von Anna, 2026-12-01):
+/* Fragen im Stil der wöchentlichen PS-Tests (Wochentests – Ankreuzen/Ausfüllen; Livetests = Programmieren, die sind im Code-Trainer). Fotos von Anna, 2026-12-01:
    luecke (Lückentext mit Eingabefeldern), zuordnung ($x-Stellen per Auswahl), ausgabe (Ausgabe eintippen), gueltig (gültiger Java-Code? True/False).
    Alle Lösungen, Ausgaben und True/False-Antworten mit Java 25 geprüft. Routen: #/java/livetest, #/java/livetest/<id>, /test, /ergebnis */
 (function(){
@@ -640,7 +640,7 @@ function body(q,pre,a){
     for(var i=0;i<seg2.length;i++) c+=i%2?'<b class="ltd">$'+seg2[i]+'</b>':hl(seg2[i]);
     h+='<pre class="code">'+c+'</pre><div class="ltz">';
     var opts=q._o||(q._o=shuffle(q.opts));
-    q.ans.forEach(function(x,j){h+='<label><span>$'+(j+1)+'</span><select id="'+pre+j+'"><option value="">Auswahl …</option>'+opts.map(function(o){return '<option'+(a&&a[j]===o?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select></label>'});
+    q.ans.forEach(function(x,j){h+='<label><span'+(q.labels?' style="width:auto;min-width:4.5em"':'')+'>'+esc(q.labels?q.labels[j]:'$'+(j+1))+'</span><select id="'+pre+j+'"><option value="">Auswahl …</option>'+opts.map(function(o){return '<option'+(a&&a[j]===o?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select></label>'});
     h+='</div>';
   } else if(q.typ==="mehrfach"){
     if(q.code) h+='<pre class="code">'+hl(q.code)+'</pre>';
@@ -672,7 +672,7 @@ function feedback(q,a,g,nurLsg){
     var i=0;
     h+='<p class="sm">Lösung'+(q.b.some(function(x){return x.length>1})?' (auch andere korrekte Varianten zählen)':'')+':</p><pre class="code">'+q.code.split("__").map(function(s,k,all){return hl(s)+(k<all.length-1?'<mark class="'+(g.parts[k]?"ok":"no")+'">'+esc(q.b[k][0])+'</mark>':"")}).join("")+'</pre>';
   } else if(q.typ==="zuordnung"){
-    h+='<ul class="ltres">'+q.ans.map(function(x,j){return '<li class="'+(g.parts[j]?"ok":"no")+'">$'+(j+1)+': <code>'+esc(Array.isArray(x)?x.join(" oder "):x)+'</code>'+(g.parts[j]?"":' <span class="mut">(deine Wahl: '+esc(a&&a[j]||"–")+')</span>')+'</li>'}).join("")+'</ul>';
+    h+='<ul class="ltres">'+q.ans.map(function(x,j){return '<li class="'+(g.parts[j]?"ok":"no")+'">'+esc(q.labels?q.labels[j]:'$'+(j+1))+': <code>'+esc(Array.isArray(x)?x.join(" oder "):x)+'</code>'+(g.parts[j]?"":' <span class="mut">(deine Wahl: '+esc(a&&a[j]||"–")+')</span>')+'</li>'}).join("")+'</ul>';
   } else if(q.typ==="mehrfach"){
     h+='<ul class="ltres">'+q.opts.map(function(o,i){var r=q.richtig.indexOf(i)>=0, sel=!!(a&&a[i]);return '<li class="'+(r?"ok":sel?"no":"")+'">'+(r?"✓ richtig":"✗ falsch")+(sel?" · angekreuzt":"")+(q.codeOpts?'<pre class="code">'+hl(o)+'</pre>':': '+fmt(o))+'</li>'}).join("")+'</ul>';
   } else if(q.typ==="reihenfolge"){
@@ -703,9 +703,9 @@ var CSS='.ltq{font-size:15.5px;line-height:1.6;margin:.2rem 0 .6rem}.ltin{font:i
 var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
 
 /* ---------- Seiten ---------- */
-var GN={vorbereitung:"Test 6–8 vorbereiten",minitests:"Alte PS-Tests 01–08",fragen:"Fragen nach Typ"};
+var GN={fotos:"Deine bisherigen Tests",vorbereitung:"Test 6–8 vorbereiten",minitests:"Alte PS-Tests 01–08",fragen:"Fragen nach Typ"};
 var VBT={"06":"Arrays & Methoden","07":"2D-Arrays & Klassen mit Arrays","08":"Vererbung"};
-function groupOf(q){return q.vb?"vorbereitung":q.mt?"minitests":"fragen"}
+function groupOf(q){return q.ft?"fotos":q.vb?"vorbereitung":q.mt?"minitests":"fragen"}
 function groupList(g){return F.filter(function(q){return groupOf(q)===g})}
 var CR=function(){var x=[[FACH.java.name,"#/java"],["PS-Tests","#/java/livetest"]];for(var i=0;i<arguments.length;i++)x.push(arguments[i]);return crumbs(x)};
 window.ltStop=function(){if(LT.timer){clearInterval(LT.timer);LT.timer=null}};
@@ -723,23 +723,33 @@ function bind(){
   app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n,!!b.dataset.f)}});
   app.querySelectorAll("[data-vb]").forEach(function(b){b.onclick=function(){vbStart(b.dataset.vb)}});
   app.querySelectorAll("[data-mt]").forEach(function(b){b.onclick=function(){ltStartIds(F.filter(function(q){return q.mt===b.dataset.mt}).map(function(q){return q.id}))}});
+  app.querySelectorAll("[data-ft]").forEach(function(b){b.onclick=function(){ltStartIds(F.filter(function(q){return q.ft===b.dataset.ft}).map(function(q){return q.id}))}});
 }
 window.ltHome=function(){
   setAccent("java");
   var h=CR();
   h+='<div class="th"><span class="tag">Java · Proseminar</span><h1>PS-Tests</h1></div>';
-  h+='<p class="lead">Alles für die Livetests im Proseminar – im gleichen Format wie im Test: Lücken füllen, zuordnen, Ausgabe vorhersagen, True/False, Mehrfachauswahl und kurze Methoden schreiben.</p>';
-  var V=groupList("vorbereitung"), M=groupList("minitests"), Q=groupList("fragen");
-  var C=[["Als Nächstes · wichtig","🎯","Test 6, 7, 8 vorbereiten","Übungstests zu den kommenden PS-Tests: Arrays & Methoden, 2D-Arrays & Klassen, Vererbung. Jeder Durchgang zieht andere Fragen.",V.length+" Fragen · "+nOk(V)+" gelöst","#/java/livetest/vorbereitung"],
+  h+='<p class="lead">Alles für die wöchentlichen Tests im Proseminar – im gleichen Format wie im Test: Lücken füllen, zuordnen, Ausgabe vorhersagen, True/False, Mehrfachauswahl und kurze Methoden schreiben.</p><p class="sm mut">Die <b>Livetests</b> (selbst programmieren) übst du im <a href="#/java/ueben">Code-Trainer</a> – dort gibt es eigene Gruppen „Livetest 1–3“.</p>';
+  var V=groupList("vorbereitung"), M=groupList("minitests"), Q=groupList("fragen"), FT=groupList("fotos");
+  var C=[["Als Nächstes · wichtig","🎯","Test 6, 7, 8 vorbereiten","Übungstests zu den nächsten Wochentests: Arrays & Methoden, 2D-Arrays & Klassen, Vererbung. Jeder Durchgang zieht andere Fragen.",V.length+" Fragen · "+nOk(V)+" gelöst","#/java/livetest/vorbereitung"],
+         ["Original","📸","Deine bisherigen Wochentests","Die Fragen von deinen Fotos der bisherigen wöchentlichen PS-Tests (Ausdrücke, if/while, Strings, Arrays) – mit richtigen Lösungen und Erklärungen, als ganzer Test nachspielbar.",FT.length+" Fragen · "+nOk(FT)+" gelöst","#/java/livetest/fotos"],
          ["Zum Nachspielen","📄","Alte PS-Tests 01–08","Die Mini-Tests aus dem PS-PDF mit richtigen Lösungen – einzeln üben oder einen ganzen Test mit Zeitlimit nachspielen.",M.length+" Fragen · "+nOk(M)+" gelöst","#/java/livetest/minitests"],
-         ["Zum Üben","☑","Fragen nach Typ","Lückentext, Zuordnung, Ausgabe, True/False – zu allen Kapiteln, auch nur zu den Folien 113–133. Mit zufälligem Testlauf.",Q.length+" Fragen · "+nOk(Q)+" gelöst","#/java/livetest/fragen"]];
+         ["Zum Üben","☑","Fragen nach Typ","Weitere Fragen im Testformat: Lückentext, Zuordnung, Ausgabe, True/False – zu allen Kapiteln, auch nur zu den Folien 113–133. Mit zufälligem Testlauf.",Q.length+" Fragen · "+nOk(Q)+" gelöst","#/java/livetest/fragen"]];
   h+='<div class="modes">'+C.map(function(m,i){return '<a class="mode" href="'+m[5]+'"'+(i===0?' style="grid-column:1/-1"':'')+'><span class="mstep">'+m[0]+'</span><span class="mic">'+m[1]+'</span><b>'+m[2]+'</b><span class="mt">'+m[3]+'</span><span class="stat">'+m[4]+'</span></a>'}).join("")+'</div>';
   app.innerHTML=h; bind();
 };
 window.ltList=function(g){
   setAccent("java");
   var ok=okMap(), h=CR([GN[g]]);
-  if(g==="vorbereitung"){
+  if(g==="fotos"){
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Deine bisherigen Wochentests</h1></div><p class="lead">Nachgebaut nach deinen Fotos – gleiche Fragen, gleiches Format. Die Lösungen sind mit Java geprüft. Gut zum Wiederholen: Genau so fragen sie in den wöchentlichen Tests.</p>';
+    var FTT={"1":["Wochentest · Ausdrücke & Variablen","Punkt vor Strich, Mittelwert, Intervall"],"2":["Wochentest · if & while","Aussagen, Bedingungen, Schleife"],"3":["Wochentest · Strings & boolean","charAt, length(), Zählen, boolesche Ausdrücke"],"5":["Test 5 · Arrays & char","Maximum, Zeichen vergleichen, Ausgabe, char-Cast"]};
+    ["1","2","3","5"].forEach(function(k){
+      var L=F.filter(function(q){return q.ft===k}); if(!L.length) return;
+      var mn=L.reduce(function(x,q){return x+q.min},0);
+      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">'+esc(FTT[k][0])+'</span><h2>'+esc(FTT[k][1])+'</h2><p class="sm mut">'+L.length+' Fragen · '+mn+' min · '+nOk(L)+' gelöst</p></div><button class="btn pr" data-ft="'+k+'">Test nachspielen</button></div>'+fold("Fragen einzeln",L.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join(""))+'</div>';
+    });
+  } else if(g==="vorbereitung"){
     h+='<div class="th"><span class="tag">PS-Tests</span><h1>Test 6, 7, 8 vorbereiten</h1></div><p class="lead">Pro Test: <b>Übungstest</b> starten (5 zufällige Fragen, wie im echten Test) – mehrmals machen, jedes Mal kommen andere Fragen. Darunter alle Fragen zum Einzelüben.</p>';
     ["06","07","08"].forEach(function(k){
       var L=F.filter(function(q){return q.vb===k}), O=F.filter(function(q){return q.mt===k});
@@ -755,7 +765,7 @@ window.ltList=function(g){
       h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">Test '+k+'</span><h2>'+esc(TH[k]||"")+'</h2><p class="sm mut">'+L.length+' Fragen · '+mn+' min · '+nOk(L)+' gelöst</p></div><button class="btn" data-mt="'+k+'">Test nachspielen</button></div>'+fold("Fragen einzeln",L.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join(""))+'</div>';
     });
   } else {
-    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Fragen nach Typ</h1></div><p class="lead">Livetest-Fragen zu allen Kapiteln. Fragen mit dem Etikett „Folien 113–133“ gehören zum neuesten Stoff.</p>'+randBox();
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Fragen nach Typ</h1></div><p class="lead">Fragen im Format der Wochentests zu allen Kapiteln. Fragen mit dem Etikett „Folien 113–133“ gehören zum neuesten Stoff.</p>'+randBox();
     ["luecke","zuordnung","ausgabe","gueltig"].forEach(function(t){
       var L=F.filter(function(q){return q.typ===t&&groupOf(q)==="fragen"});
       h+=fold(TYP[t],L.length+" Fragen · "+nOk(L)+" gelöst",L.map(function(q,i){return qLink(q,i,ok,q.f113?'<span class="stat" style="margin-right:6px">Folien 113–133</span>':'')}).join(""));
@@ -767,7 +777,7 @@ window.ltShow=function(id){
   setAccent("java");
   var q=qById(id); if(!q){location.hash="#/java/livetest";return}
   var g=groupOf(q), L=groupList(g), qi=L.indexOf(q);
-  var where=q.vb?"PS-Test "+(+q.vb)+" vorbereiten":q.mt?"Alter Test "+q.mt:TYP[q.typ];
+  var where=q.ft?"Bisheriger Wochentest":q.vb?"PS-Test "+(+q.vb)+" vorbereiten":q.mt?"Alter Test "+q.mt:TYP[q.typ];
   var h=CR([GN[g],"#/java/livetest/"+g],[q.titel]);
   h+='<div class="ltmeta"><span class="stat">'+esc(where)+'</span><span class="stat">'+TYP[q.typ]+'</span><span class="stat">'+q.min+' min</span><span class="mut sm">Frage '+(qi+1)+' von '+L.length+'</span></div>';
   h+='<div class="task" style="white-space:normal">'+body(q,"lq")+'<div class="row"><button class="btn pr" id="ltchk">Prüfen</button><button class="btn" id="ltsol">Lösung zeigen</button></div></div><div id="ltfb"></div>';
