@@ -718,6 +718,7 @@ function randBox(){
   var best=store("lt_best");
   return '<div class="fbx tip"><b>Zufälliger Testlauf</b><p>Eine Frage pro Seite, <b>kein Zurück</b>, Zeitlimit wie im Test. Am Ende Punkte, Note und alle Lösungen.'+(best!=null?' Bestes Ergebnis bisher: '+best+' %.':'')+'</p><div class="row" style="margin-top:.6rem"><span class="sm" style="min-width:9em">Alles gemischt:</span>'+[6,10,15].map(function(n,i){return '<button class="btn'+(i===1?" pr":"")+'" data-n="'+n+'">'+n+' Fragen</button>'}).join("")+'</div><div class="row" style="margin-top:.5rem"><span class="sm" style="min-width:9em">Nur Folien 113–133:</span>'+[6,10,15].map(function(n){return '<button class="btn" data-n="'+n+'" data-f="1">'+n+' Fragen</button>'}).join("")+'</div></div>';
 }
+window.ltVbStart=function(k){vbStart(k)};
 function vbStart(k){var pool=shuffle(F.filter(function(q){return q.vb===k||q.mt===k}));var p5=[],ty={};pool.forEach(function(q){if(p5.length<5&&!ty[q.typ]){ty[q.typ]=1;p5.push(q)}});pool.forEach(function(q){if(p5.length<5&&p5.indexOf(q)<0)p5.push(q)});ltStartIds(p5.map(function(q){return q.id}))}
 function bind(){
   app.querySelectorAll("[data-n]").forEach(function(b){b.onclick=function(){ltStart(+b.dataset.n,!!b.dataset.f)}});
@@ -731,7 +732,7 @@ window.ltHome=function(){
   h+='<div class="th"><span class="tag">Java · Proseminar</span><h1>PS-Tests</h1></div>';
   h+='<p class="lead">Alles für die wöchentlichen Tests im Proseminar – im gleichen Format wie im Test: Lücken füllen, zuordnen, Ausgabe vorhersagen, True/False, Mehrfachauswahl und kurze Methoden schreiben.</p><p class="sm mut">Die <b>Livetests</b> (selbst programmieren) übst du im <a href="#/java/ueben">Code-Trainer</a> – dort gibt es eigene Gruppen „Livetest 1–3“.</p>';
   var V=groupList("vorbereitung"), M=groupList("minitests"), Q=groupList("fragen"), FT=groupList("fotos");
-  var C=[["Als Nächstes · wichtig","🎯","Test 6, 7, 8 vorbereiten","Übungstests zu den nächsten Wochentests: Arrays & Methoden, 2D-Arrays & Klassen, Vererbung. Jeder Durchgang zieht andere Fragen.",V.length+" Fragen · "+nOk(V)+" gelöst","#/java/livetest/vorbereitung"],
+  var C=[["Als Nächstes · wichtig","🎯","Test 6, 7, 8 vorbereiten","Erst lernen (Grundsätze, Merksätze, Fallen), dann Übungstests zu den nächsten Wochentests: Arrays & Methoden, 2D-Arrays & Klassen, Vererbung. Jeder Durchgang zieht andere Fragen.",V.length+" Fragen · "+nOk(V)+" gelöst","#/java/livetest/vorbereitung"],
          ["Original","📸","Deine bisherigen Wochentests","Die Fragen von deinen Fotos der bisherigen wöchentlichen PS-Tests (Ausdrücke, if/while, Strings, Arrays) – mit richtigen Lösungen und Erklärungen, als ganzer Test nachspielbar.",FT.length+" Fragen · "+nOk(FT)+" gelöst","#/java/livetest/fotos"],
          ["Zum Nachspielen","📄","Alte PS-Tests 01–08","Die Mini-Tests aus dem PS-PDF mit richtigen Lösungen – einzeln üben oder einen ganzen Test mit Zeitlimit nachspielen.",M.length+" Fragen · "+nOk(M)+" gelöst","#/java/livetest/minitests"],
          ["Zum Üben","☑","Fragen nach Typ","Weitere Fragen im Testformat: Lückentext, Zuordnung, Ausgabe, True/False – zu allen Kapiteln, auch nur zu den Folien 113–133. Mit zufälligem Testlauf.",Q.length+" Fragen · "+nOk(Q)+" gelöst","#/java/livetest/fragen"]];
@@ -750,10 +751,10 @@ window.ltList=function(g){
       h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">'+esc(FTT[k][0])+'</span><h2>'+esc(FTT[k][1])+'</h2><p class="sm mut">'+L.length+' Fragen · '+mn+' min · '+nOk(L)+' gelöst</p></div><button class="btn pr" data-ft="'+k+'">Test nachspielen</button></div>'+fold("Fragen einzeln",L.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join(""))+'</div>';
     });
   } else if(g==="vorbereitung"){
-    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Test 6, 7, 8 vorbereiten</h1></div><p class="lead">Pro Test: <b>Übungstest</b> starten (5 zufällige Fragen, wie im echten Test) – mehrmals machen, jedes Mal kommen andere Fragen. Darunter alle Fragen zum Einzelüben.</p>';
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Test 6, 7, 8 vorbereiten</h1></div><p class="lead">Für jeden Test: <b>① Lernen</b> – Grundsätze, Merksätze und Fallen mit Beispielen. Dann <b>② Übungstest</b> – 5 zufällige Fragen wie im echten Test, mehrmals machen (jedes Mal andere Fragen). Darunter alle Fragen zum Einzelüben.</p>';
     ["06","07","08"].forEach(function(k){
       var L=F.filter(function(q){return q.vb===k}), O=F.filter(function(q){return q.mt===k});
-      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">PS-Test '+(+k)+'</span><h2>'+esc(VBT[k])+'</h2><p class="sm mut">'+(L.length+O.length)+' Fragen ('+L.length+' neu + '+O.length+' aus dem alten Test '+k+') · '+nOk(L.concat(O))+' gelöst'+(k==="08"?' · Vererbung kam in der VO noch nicht dran':'')+'</p></div><button class="btn pr" data-vb="'+k+'">Übungstest starten</button></div>';
+      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">PS-Test '+(+k)+'</span><h2>'+esc(VBT[k])+'</h2><p class="sm mut">'+(L.length+O.length)+' Fragen ('+L.length+' neu + '+O.length+' aus dem alten Test '+k+') · '+nOk(L.concat(O))+' gelöst'+(k==="08"?' · Vererbung kam in der VO noch nicht dran':'')+'</p></div><div class="row">'+(window.LTLERN&&LTLERN[k]?'<a class="btn" href="#/java/livetest/lernen/'+k+'">① Lernen'+(function(){var m=store("lern_"+k)||{},n=Object.keys(m).filter(function(x){return m[x]}).length;return n?' ('+n+'/'+LTLERN[k].check.length+' ✓)':''})()+'</a>':'')+'<button class="btn pr" data-vb="'+k+'">② Übungstest</button></div></div>';
       h+=fold("Alle Fragen einzeln",L.length+O.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join("")+O.map(function(q,i){return qLink(q,L.length+i,ok,'<span class="stat" style="margin-right:6px">alter Test '+k+'</span>')}).join(""))+'</div>';
     });
   } else if(g==="minitests"){
