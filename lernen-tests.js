@@ -321,7 +321,7 @@ window.ltLern=function(k){
   });
   var ck=store("lern_"+k)||{};
   h+='<section class="lnsec lncheck" id="lncheck"><h2><span class="n">✓</span>Checkliste: Kann ich das?</h2>'+T.check.map(function(x,i){return '<label><input type="checkbox" data-ck="'+i+'"'+(ck[i]?' checked':'')+'><span>'+esc(x)+'</span></label>'}).join("")+
-     '<p class="sm mut" style="margin-top:.6rem">Wird gespeichert. Was du nicht abhaken kannst: den Abschnitt oben nochmal lesen.</p><div class="row" style="margin-top:.8rem"><button class="btn pr" id="lnstart">Übungstest '+(+k)+' starten (5 Fragen)</button><a class="btn" href="#/java/livetest/vorbereitung">Alle Fragen zu Test '+(+k)+'</a></div></section>';
+     '<p class="sm mut" style="margin-top:.6rem">Wird gespeichert. Was du nicht abhaken kannst: den Abschnitt oben nochmal lesen.</p><div class="row" style="margin-top:.8rem"><button class="btn pr" id="lnstart">Übungstest '+(+k)+' starten (5 Fragen)</button><a class="btn" href="#/java/livetest/loesungen/'+k+'">③ Lösungen Schritt für Schritt</a><a class="btn" href="#/java/livetest/vorbereitung">Alle Fragen zu Test '+(+k)+'</a></div></section>';
   var nx=k==="06"?"07":k==="07"?"08":null;
   if(nx) h+='<div class="pn"><a class="nx" href="#/java/livetest/lernen/'+nx+'"><small>weiter lernen →</small>Test '+(+nx)+': '+esc(L[nx].titel)+'</a></div>';
   app.innerHTML=h;

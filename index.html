@@ -426,6 +426,7 @@ ul.pxf li{color:var(--muted)}
 <script src="livetest-vorbereitung.js"></script>
 <script src="livetest-fotos.js"></script>
 <script src="lernen-tests.js"></script>
+<script src="schritte-tests.js"></script>
 <script>
 var ORDER = ["fs","dr","java","linux"];
 var L = "ABCDEFGH";
@@ -1224,7 +1225,7 @@ function route(){
   else if(f==="java"&&p[1]==="ablauf"&&window.ABLAUF){ if(p[2]) abShow(p[2]); else abList(); }
   else if(f==="java"&&p[1]==="ueben"&&window.UEBUNG&&window.MJ){ if(p[2]) ueShow(p[2]); else ueList(); }
   else if(f==="java"&&p[1]==="pruefung"&&window.UEBUNG&&window.MJ){ if(p[2]==="laeuft") prRun(); else if(p[2]==="ergebnis") prResult(); else prSetup(); }
-  else if(f==="java"&&p[1]==="livetest"&&window.LTF){ if(p[2]==="test") ltRun(); else if(p[2]==="ergebnis") ltResult(); else if(p[2]==="lernen"&&window.ltLern) ltLern(p[3]); else if(/^(fotos|vorbereitung|minitests|fragen)$/.test(p[2]||"")) ltList(p[2]); else if(p[2]) ltShow(p[2]); else ltHome(); }
+  else if(f==="java"&&p[1]==="livetest"&&window.LTF){ if(p[2]==="test") ltRun(); else if(p[2]==="ergebnis") ltResult(); else if(p[2]==="lernen"&&window.ltLern) ltLern(p[3]); else if(p[2]==="loesungen"&&window.ltLsg) ltLsg(p[3]); else if(/^(fotos|vorbereitung|minitests|fragen)$/.test(p[2]||"")) ltList(p[2]); else if(p[2]) ltShow(p[2]); else ltHome(); }
   else if(f==="linux"&&p[1]==="praxis"&&window.PRAXIS){ if(p[2]==="lauf") pxRun(false); else if(p[2]==="drill") pxRun(true); else pxHome(); }
   else if(f==="linux"&&p[1]==="offen"&&window.OFFEN){ if(p[2]) ofShow(p[2]); else ofHome(); }
   else if(FACH[f]){

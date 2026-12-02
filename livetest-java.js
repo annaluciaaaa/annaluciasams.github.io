@@ -685,8 +685,9 @@ function feedback(q,a,g,nurLsg){
   } else if(q.typ==="ausgabe"){
     h+='<p>Richtige Ausgabe: <code>'+esc(q.soll)+'</code>'+(full?"":' · deine Antwort: <code>'+esc(a||"–")+'</code>')+'</p>';
   } else h+='<p>Richtig ist <b>'+(q.ok?"True":"False")+'</b>.</p>';
-  return h+'<p>'+fmt(q.e)+'</p></div>';
+  return h+'<p>'+fmt(q.e)+'</p>'+(window.ltSteps?ltSteps(q.id):'')+'</div>';
 }
+LTF.body=body;LTF.feedback=feedback;LTF.hl=hl;LTF.typ=function(t){return TYP[t]};
 var CSS='.ltq{font-size:15.5px;line-height:1.6;margin:.2rem 0 .6rem}.ltin{font:inherit;font-size:13px;padding:1px 5px;border:1px solid var(--accent);border-radius:5px;background:var(--card);color:var(--ink);min-width:3ch}'+
 '.ltans{font:inherit;font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:min(320px,100%)}'+
 '.ltd{color:var(--accent);background:var(--accent-bg);border-radius:4px;padding:0 3px}.ltz{display:grid;gap:8px;margin:0 0 1rem}.ltz label{display:flex;gap:12px;align-items:center}.ltz span{font-weight:600;width:2.2em}'+
@@ -751,10 +752,10 @@ window.ltList=function(g){
       h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">'+esc(FTT[k][0])+'</span><h2>'+esc(FTT[k][1])+'</h2><p class="sm mut">'+L.length+' Fragen · '+mn+' min · '+nOk(L)+' gelöst</p></div><button class="btn pr" data-ft="'+k+'">Test nachspielen</button></div>'+fold("Fragen einzeln",L.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join(""))+'</div>';
     });
   } else if(g==="vorbereitung"){
-    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Test 6, 7, 8 vorbereiten</h1></div><p class="lead">Für jeden Test: <b>① Lernen</b> – Grundsätze, Merksätze und Fallen mit Beispielen. Dann <b>② Übungstest</b> – 5 zufällige Fragen wie im echten Test, mehrmals machen (jedes Mal andere Fragen). Darunter alle Fragen zum Einzelüben.</p>';
+    h+='<div class="th"><span class="tag">PS-Tests</span><h1>Test 6, 7, 8 vorbereiten</h1></div><p class="lead">Für jeden Test: <b>① Lernen</b> – Grundsätze, Merksätze und Fallen mit Beispielen. Dann <b>② Übungstest</b> – 5 zufällige Fragen wie im echten Test, mehrmals machen (jedes Mal andere Fragen). <b>③ Lösungen erklärt</b> – alle Fragen mit Lösung Schritt für Schritt: warum der Code genau so ist. Darunter alle Fragen zum Einzelüben.</p>';
     ["06","07","08"].forEach(function(k){
       var L=F.filter(function(q){return q.vb===k}), O=F.filter(function(q){return q.mt===k});
-      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">PS-Test '+(+k)+'</span><h2>'+esc(VBT[k])+'</h2><p class="sm mut">'+(L.length+O.length)+' Fragen ('+L.length+' neu + '+O.length+' aus dem alten Test '+k+') · '+nOk(L.concat(O))+' gelöst'+(k==="08"?' · Vererbung kam in der VO noch nicht dran':'')+'</p></div><div class="row">'+(window.LTLERN&&LTLERN[k]?'<a class="btn" href="#/java/livetest/lernen/'+k+'">① Lernen'+(function(){var m=store("lern_"+k)||{},n=Object.keys(m).filter(function(x){return m[x]}).length;return n?' ('+n+'/'+LTLERN[k].check.length+' ✓)':''})()+'</a>':'')+'<button class="btn pr" data-vb="'+k+'">② Übungstest</button></div></div>';
+      h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">PS-Test '+(+k)+'</span><h2>'+esc(VBT[k])+'</h2><p class="sm mut">'+(L.length+O.length)+' Fragen ('+L.length+' neu + '+O.length+' aus dem alten Test '+k+') · '+nOk(L.concat(O))+' gelöst'+(k==="08"?' · Vererbung kam in der VO noch nicht dran':'')+'</p></div><div class="row">'+(window.LTLERN&&LTLERN[k]?'<a class="btn" href="#/java/livetest/lernen/'+k+'">① Lernen'+(function(){var m=store("lern_"+k)||{},n=Object.keys(m).filter(function(x){return m[x]}).length;return n?' ('+n+'/'+LTLERN[k].check.length+' ✓)':''})()+'</a>':'')+'<button class="btn pr" data-vb="'+k+'">② Übungstest</button>'+(window.ltLsg?'<a class="btn" href="#/java/livetest/loesungen/'+k+'">③ Lösungen erklärt</a>':'')+'</div></div>';
       h+=fold("Alle Fragen einzeln",L.length+O.length+" Fragen",L.map(function(q,i){return qLink(q,i,ok)}).join("")+O.map(function(q,i){return qLink(q,L.length+i,ok,'<span class="stat" style="margin-right:6px">alter Test '+k+'</span>')}).join(""))+'</div>';
     });
   } else if(g==="minitests"){
