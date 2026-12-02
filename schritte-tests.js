@@ -422,7 +422,7 @@ function item(x){
 }
 window.ltSteps=function(id){
   var x=S[id]; if(!x) return "";
-  return '<div class="stp"><div class="stph">Schritt für Schritt: warum der Code so ist</div>'+(x.idee?'<p class="stpi"><b>Idee:</b> '+f(x.idee)+'</p>':'')+'<ol>'+x.s.map(item).join("")+'</ol>'+(x.merke?'<p class="stpm"><b>Merke:</b> '+f(x.merke)+'</p>':'')+'</div>';
+  return '<div class="stp"><div class="stph">Schritt für Schritt: warum der Code so ist</div>'+(window.ltDemoBtn?ltDemoBtn(id):'')+(x.idee?'<p class="stpi"><b>Idee:</b> '+f(x.idee)+'</p>':'')+'<ol>'+x.s.map(item).join("")+'</ol>'+(x.merke?'<p class="stpm"><b>Merke:</b> '+f(x.merke)+'</p>':'')+'</div>';
 };
 
 var TT={"06":"Arrays & Methoden","07":"2D-Arrays & Klassen mit Arrays","08":"Vererbung"};
