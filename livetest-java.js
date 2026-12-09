@@ -708,7 +708,7 @@ var GN={fotos:"Deine bisherigen Tests",vorbereitung:"Wochentest 6–8 vorbereite
 var VBT={"06":"Arrays & Methoden","07":"2D-Arrays & Klassen mit Arrays","08":"Vererbung"};
 function groupOf(q){return q.ft?"fotos":q.vb?"vorbereitung":q.mt?"minitests":"fragen"}
 function groupList(g){return F.filter(function(q){return groupOf(q)===g})}
-var CR=function(){var x=[[FACH.java.name,"#/java"],["PS-Tests","#/java/livetest"]];for(var i=0;i<arguments.length;i++)x.push(arguments[i]);return crumbs(x)};
+var CR=function(){var x=[[FACH.java.name,"#/java"],["Wochentests","#/java/livetest"]];for(var i=0;i<arguments.length;i++)x.push(arguments[i]);return crumbs(x)};
 window.ltStop=function(){if(LT.timer){clearInterval(LT.timer);LT.timer=null}};
 var LT={};
 function okMap(){return store("lt_ok")||{}}
@@ -730,8 +730,8 @@ function bind(){
 window.ltHome=function(){
   setAccent("java");
   var h=CR();
-  h+='<div class="th"><span class="tag">Java · Proseminar</span><h1>PS-Tests (Wochentests)</h1></div>';
-  h+='<p class="lead">Alles für die wöchentlichen Tests im Proseminar – im gleichen Format wie im Test: Lücken füllen, zuordnen, Ausgabe vorhersagen, True/False, Mehrfachauswahl und kurze Methoden schreiben.</p><p class="sm mut">Die <b>Livetests</b> (selbst programmieren) übst du im <a href="#/java/ueben">Code-Trainer</a> – dort gibt es eigene Gruppen „Livetest 1–3“.</p>';
+  h+='<div class="th"><span class="tag">Java · Proseminar</span><h1>Wochentests (PS-Tests)</h1></div>';
+  h+='<p class="lead">Alles für die wöchentlichen Tests im Proseminar – im gleichen Format wie im Test: Lücken füllen, zuordnen, Ausgabe vorhersagen, True/False, Mehrfachauswahl und kurze Methoden schreiben.</p><p class="sm mut">Die <b>Livetests</b> (selbst programmieren) findest du im eigenen Bereich <a href="#/java/livetests">Livetests</a>.</p>';
   var V=groupList("vorbereitung"), M=groupList("minitests"), Q=groupList("fragen"), FT=groupList("fotos");
   var C=[["Als Nächstes · wichtig","🎯","Wochentest 6–8 vorbereiten","Erst lernen (Grundsätze, Merksätze, Fallen), dann Übungstests zu den nächsten Wochentests: Arrays & Methoden, 2D-Arrays & Klassen, Vererbung. Jeder Durchgang zieht andere Fragen.",V.length+" Fragen · "+nOk(V)+" gelöst","#/java/livetest/vorbereitung"],
          ["Original","📸","Deine bisherigen Wochentests","Die Fragen von deinen Fotos der bisherigen wöchentlichen PS-Tests (Ausdrücke, if/while, Strings, Arrays) – mit richtigen Lösungen und Erklärungen, als ganzer Test nachspielbar.",FT.length+" Fragen · "+nOk(FT)+" gelöst","#/java/livetest/fotos"],

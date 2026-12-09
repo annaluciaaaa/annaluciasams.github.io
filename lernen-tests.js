@@ -305,7 +305,7 @@ var st=document.createElement("style");st.textContent=CSS;document.head.appendCh
 window.ltLern=function(k){
   setAccent("java");
   var T=L[k]; if(!T){location.hash="#/java/livetest/vorbereitung";return}
-  var h=crumbs([[FACH.java.name,"#/java"],["PS-Tests","#/java/livetest"],["Wochentest 6–8 vorbereiten","#/java/livetest/vorbereitung"],["Lernen: Wochentest "+(+k)]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Wochentests","#/java/livetest"],["Wochentest 6–8 vorbereiten","#/java/livetest/vorbereitung"],["Lernen: Wochentest "+(+k)]]);
   h+='<div class="th"><span class="tag">Wochentest '+(+k)+' · Lernen</span><h1>'+esc(T.titel)+'</h1></div><p class="lead">'+esc(T.kurz)+'</p>';
   h+='<div class="lnintro"><b>So gehst du vor</b><ol><li>Jeden Abschnitt lesen und den Code genau anschauen.</li><li>Den grünen <b>Merksatz</b> laut sagen oder abschreiben.</li><li>Die roten <b>Fallen</b> merken – genau dort gibt es im Test Punktabzug.</li><li>Die <b>Selbsttest-Frage</b> zuerst selbst beantworten, dann aufklappen.</li><li>Unten die Checkliste abhaken und den <b>Übungstest</b> machen (mehrmals!).</li></ol></div>';
   h+='<div class="lntoc">'+T.kap.map(function(c,i){return '<a href="javascript:void 0" data-go="ln'+i+'">'+(i+1)+'. '+esc(c.h)+'</a>'}).join("")+'<a href="javascript:void 0" data-go="lncheck">✓ Checkliste</a></div>';

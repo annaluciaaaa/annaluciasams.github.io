@@ -343,6 +343,8 @@ details.fold>summary .ft{display:flex;flex-direction:column;gap:2px;min-width:0}
 details.fold>summary .ft small{font-weight:400;font-size:13px;color:var(--muted)}
 details.fold>summary .mut{flex:0 0 auto}
 details.hin>summary{cursor:pointer;font-weight:600;color:var(--ink)}details.hin[open]>summary{margin-bottom:.4rem}
+.hub{display:grid;gap:14px;margin-top:.4rem}.hubc{display:flex;flex-direction:column;gap:.35rem;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;padding:1.2rem 1.3rem;transition:transform .12s,box-shadow .12s}.hubc:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.06)}.hubc .mic{font-size:26px;line-height:1}.hubc b{font-size:20px;font-weight:650}.hubc .mt{font-size:14px;color:var(--muted)}.hubc .stat{align-self:flex-start}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:1rem 0 0}
 .secttl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.6rem 0 .1rem}
 .foldbar{display:flex;justify-content:flex-end;gap:8px;margin:.2rem 0 -.2rem}.foldbar button{background:none;border:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px}
 
@@ -488,24 +490,56 @@ function home(){
       (F.zeichen?'<span class="stat">Zeichen & Symbole</span>':'')+'</div></a>';
   });
   var n = ORDER.reduce(function(s,f){return s+count(f,"quiz")},0), ba=store("best_all");
-  h += '</div><div class="mix" style="--accent:var(--all);--accent-bg:var(--all-bg)"><p><b style="color:var(--ink)">Alles gemischt</b> – '+n+' Fragen aus allen Fächern'+(ba!=null?' · Bestes: '+ba+' %':'')+'</p><a class="pill pr" href="#/alle/quiz">Mix-Quiz starten</a></div>';
+  h += '</div><div class="quick"><span class="mut sm">Java direkt:</span><a class="pill" href="#/java/livetest">🎯 Wochentests</a><a class="pill" href="#/java/livetests">💻 Livetests</a><a class="pill" href="#/java/lernen">📖 Lernen</a></div><div class="mix" style="--accent:var(--all);--accent-bg:var(--all-bg)"><p><b style="color:var(--ink)">Alles gemischt</b> – '+n+' Fragen aus allen Fächern'+(ba!=null?' · Bestes: '+ba+' %':'')+'</p><a class="pill pr" href="#/alle/quiz">Mix-Quiz starten</a></div>';
   h += '<p class="foot">Auch hier: <a href="biochemie_quiz.html">Biochemie-Quizzes</a></p>';
   app.innerHTML = h;
 }
 
 /* ---------- Subject ---------- */
-function subject(f){
+function javaHub(){
+  setAccent("java");
+  var F=FACH.java, sv=ueSolved(), LT=UEBUNG.aufgaben.filter(ueIsLt), nLt=LT.filter(function(x){return sv[x.id]}).length;
+  var h=crumbs([[F.name]]);
+  h+='<div class="th"><span class="tag">Fach</span><h1>'+esc(F.name)+'</h1></div><p class="lead">Wähle, was du gerade machen willst:</p>';
+  var C=[["🎯","Wochentests","Die wöchentlichen PS-Tests zum Ankreuzen und Ausfüllen: Wochentest 6–8 vorbereiten, deine bisherigen Tests nachspielen, alte Mini-Tests.",(window.LTF?LTF.fragen.length+" Fragen":""),"#/java/livetest","var(--miss)"],
+         ["💻","Livetests","Selbst programmieren wie im Livetest: Aufgaben zu Livetest 1, 2 und 3 mit sofortiger Prüfung – und ein Probe-Livetest mit Zeitlimit.",LT.length+" Aufgaben"+(nLt?" · "+nLt+" gelöst":""),"#/java/livetests","var(--java)"],
+         ["📖","Lernen","Stoff aus der Vorlesung: Begriffe & Quiz, Programme Schritt für Schritt, Übungsaufgaben zum Selberschreiben und Prüfungsmodus.",F.themen.length+" Themen","#/java/lernen","var(--ok,#3a8a4f)"]];
+  h+='<div class="hub">'+C.map(function(c){return '<a class="hubc" href="'+c[4]+'" style="border-top-color:'+c[5]+'"><span class="mic">'+c[0]+'</span><b>'+c[1]+'</b><span class="mt">'+c[2]+'</span><span class="stat">'+c[3]+'</span></a>'}).join("")+'</div>';
+  app.innerHTML=h;
+}
+function liveHome(){
+  setAccent("java");
+  var A=UEBUNG.aufgaben, sv=ueSolved();
+  var h=crumbs([[FACH.java.name,"#/java"],["Livetests"]]);
+  h+='<div class="th"><span class="tag">Java · selbst programmieren</span><h1>Livetests</h1></div>';
+  h+='<p class="lead">Im Livetest schreibst du ganze Programme selbst. Hier sind die Aufgaben nach Livetest sortiert – der Trainer prüft deinen Code sofort mit mehreren Eingaben. Achte auf exakt gleiche Ausgaben (Prompts mit <code>IO.readln("? …: ")</code>, Leerzeilen, Rundung).</p>';
+  UEBUNG.gruppen.filter(function(g){return /^lt/.test(g[0])}).forEach(function(g){
+    var L=A.filter(function(x){return x.gruppe===g[0]}), done=L.filter(function(x){return sv[x.id]}).length, n=Math.min(3,L.filter(function(x){return x.typ!=="vorhersage"}).length);
+    h+='<div class="vbcard"><div class="vbhead"><div><span class="mstep">'+esc(g[1].replace(/ \(PS-Stil\)/,""))+'</span><h2>'+esc(g[2].split(":")[0].replace(/^Bis inkl\. /,"Stoff bis "))+'</h2><p class="sm mut">'+L.length+' Aufgaben · '+done+' gelöst</p></div><button class="btn pr" data-lt="'+g[0]+'">Probe-Livetest ('+n+' Aufgaben · '+(n*10)+' min)</button></div>'+
+       foldSec("live_"+g[0],"Alle Aufgaben einzeln",esc(g[2]),L.length+" Aufgaben",L.map(function(x,i){return '<a class="topic" href="#/java/ueben/'+x.id+'"><span class="num'+(sv[x.id]?' ok':'')+'">'+(sv[x.id]?'✓':i+1)+'</span><div><h3>'+esc(x.titel)+'</h3><p class="meta">'+esc(x.kurz||x.aufgabe.split("\n")[0].replace(/`/g,"").replace(/\*\*/g,""))+'</p></div></a>'}).join(""))+'</div>';
+  });
+  h+='<a class="callout" href="#/java/ueben/frei"><span class="ic">{ }</span><div><b>Freies Programmieren</b><span class="t">Leerer Editor: eigenes Programm schreiben, Eingaben vorgeben, ausführen oder Schritt für Schritt durchklicken.</span></div></a>';
+  app.innerHTML=h;
+  app.querySelectorAll("[data-lt]").forEach(function(b){b.onclick=function(){
+    var pick=shuffle(A.filter(function(x){return x.gruppe===b.dataset.lt&&x.typ!=="vorhersage"})).slice(0,3);
+    pick.sort(function(a,c){return A.indexOf(a)-A.indexOf(c)});
+    prState({ids:pick.map(function(x){return x.id}),codes:pick.map(function(x){return x.start||""}),cur:0,start:Date.now(),end:Date.now()+pick.length*10*60000,done:false});
+    location.hash="#/java/pruefung/laeuft";
+  }});
+}
+function subject(f,lern){
+  if(f==="java"&&!lern&&window.UEBUNG&&window.ABLAUF){javaHub();return}
   setAccent(f);
   var F=FACH[f], bf=store("best_"+f);
-  var h = crumbs([[F.name]]);
-  h += '<div class="th"><span class="tag">Fach</span><h1>'+esc(F.name)+'</h1></div>';
+  var h = crumbs(lern?[[F.name,"#/"+f],["Lernen"]]:[[F.name]]);
+  h += '<div class="th"><span class="tag">'+(lern?'Fach · Lernen':'Fach')+'</span><h1>'+(lern?'Lernen – '+esc(F.name):esc(F.name))+'</h1></div>';
   if(f==="java"&&window.UEBUNG&&window.ABLAUF){
-    var nSolved=Object.keys(ueSolved()).length, hist=store("pr_hist")||[], last=hist.length?hist[hist.length-1].pct:null;
+    var nSolved=UEBUNG.aufgaben.filter(function(x){return !ueIsLt(x)&&ueSolved()[x.id]}).length, hist=store("pr_hist")||[], last=hist.length?hist[hist.length-1].pct:null;
     var M=[];
-    if(window.LTF) M.push(["PS-Tests (Wochentests)","🎯","Wochentest 6–8 vorbereiten","Die wöchentlichen PS-Tests: Lernseiten und Übungstests für Wochentest 6, 7, 8, deine bisherigen Tests nachspielen, alte Mini-Tests 2020 und weitere Fragen im Testformat.",LTF.fragen.length+" Fragen","#/java/livetest",' style="grid-column:1/-1;border-top-color:var(--miss)"']);
+    if(false) M.push(["PS-Tests (Wochentests)","🎯","Wochentest 6–8 vorbereiten","Die wöchentlichen PS-Tests: Lernseiten und Übungstests für Wochentest 6, 7, 8, deine bisherigen Tests nachspielen, alte Mini-Tests 2020 und weitere Fragen im Testformat.",LTF.fragen.length+" Fragen","#/java/livetest",' style="grid-column:1/-1;border-top-color:var(--miss)"']);
     M=M.concat([["1 · Lesen","📖","Begriffe & Quiz","Alle Themen der VO mit Begriffen zum Nachlesen und Quizfragen.",F.themen.length+" Themen","javascript:void 0",' data-scroll="themen"'],
            ["2 · Verstehen","▶","Programme Schritt für Schritt","Beispielprogramme Zeile für Zeile durchklicken: Code, Variablen, Konsole und Erklärung.",ABLAUF.progs.length+" Programme","#/java/ablauf",""],
-           ["3 · Üben","✎","Selbst programmieren","Code selbst schreiben, der Trainer prüft ihn sofort und erklärt Fehler – hier sind auch die Livetest-Aufgaben (Livetest 1–3).",UEBUNG.aufgaben.length+" Aufgaben"+(nSolved?" · "+nSolved+" gelöst":""),"#/java/ueben",""],
+           ["3 · Üben","✎","Selbst programmieren","Code selbst schreiben, der Trainer prüft ihn sofort und erklärt Fehler – Aufgaben nach VO-Kapiteln.",UEBUNG.aufgaben.filter(function(x){return !ueIsLt(x)}).length+" Aufgaben"+(nSolved?" · "+nSolved+" gelöst":""),"#/java/ueben",""],
            ["4 · Testen","⏱","Prüfungsmodus","Zufällige Programmier-Aufgaben aus dem Trainer mit Zeitlimit und ohne Tipps – am Ende Punkte und Note.",last!=null?"Zuletzt: "+last+" %":"5–15 Aufgaben","#/java/pruefung",""]]);
     h += '<div class="modes">'+M.map(function(m){return '<a class="mode" href="'+m[5]+'"'+m[6]+'><span class="mstep">'+m[0]+'</span><span class="mic">'+m[1]+'</span><b>'+m[2]+'</b><span class="mt">'+m[3]+'</span><span class="stat">'+m[4]+'</span></a>'}).join("")+'</div>';
   }
@@ -718,7 +752,7 @@ function abVal(t,v){
 }
 function abList(){
   setAccent("java");
-  var h=crumbs([[FACH.java.name,"#/java"],["Schritt für Schritt"]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Schritt für Schritt"]]);
   h+='<div class="th"><span class="tag">Java · interaktiv</span><h1>Programme Schritt für Schritt</h1></div>';
   h+='<p class="note">Wähle ein Programm und klick dich mit <b>Weiter</b> durch. Die markierte Zeile ist die, die <b>gerade ausgeführt</b> wurde. Rechts siehst du, was in den <b>Variablen</b> steht (gelb = hat sich gerade geändert) und was in der <b>Konsole</b> erscheint. Oben steht jeweils, was passiert und warum. Bei Programmen mit Eingabe kannst du eigene Werte ausprobieren. Alle Ausgaben stimmen mit echtem Java 25 überein.</p>'+foldBar();
   ABLAUF.gruppen.forEach(function(g){
@@ -801,7 +835,7 @@ function abShow(id){
   if(pi<0){abList();return}
   var p=P[pi], g=ABLAUF.gruppen.filter(function(x){return x[0]===p.gruppe})[0];
   var vals=AB.inp[id]||p.inputs.map(function(x){return x.d});
-  var h=crumbs([[FACH.java.name,"#/java"],["Schritt für Schritt","#/java/ablauf"],[p.name]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Schritt für Schritt","#/java/ablauf"],[p.name]]);
   h+='<div class="th"><span class="tag">'+esc(g[1])+'</span><h1>'+esc(p.name)+'</h1><p class="src">'+esc(p.kurz)+'</p></div>';
   h+='<p class="note">'+fmtB(p.intro)+(p.tipp?'<br><br><b>Ausprobieren:</b> '+fmtB(p.tipp):'')+'</p>';
   if(p.inputs.length){
@@ -880,18 +914,18 @@ function ueWarnHTML(ws,a,code,inline){
 function ueCon(t){return esc(t).replace(/\u0001([^\u0002]*)\u0002/g,'<span class="cin">$1</span>')}
 function ueList(){
   setAccent("java");
-  var A=UEBUNG.aufgaben, sv=ueSolved(), n=A.filter(function(x){return sv[x.id]}).length;
-  var h=crumbs([[FACH.java.name,"#/java"],["Selbst programmieren"]]);
+  var A=UEBUNG.aufgaben.filter(function(x){return !ueIsLt(x)}), sv=ueSolved(), n=A.filter(function(x){return sv[x.id]}).length;
+  var h=crumbs([[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Selbst programmieren"]]);
   h+='<div class="th"><span class="tag">Java · Code-Trainer</span><h1>Selbst programmieren</h1></div>';
-  h+='<p class="note">Zu jeder Aufgabe schreibst du den Code selbst. Der Trainer prüft ihn sofort: Zuerst, ob er sich übersetzen lässt (mit verständlichen Fehlermeldungen auf Deutsch), dann wird dein Programm mit mehreren Eingaben getestet. Du kannst deinen Code auch <b>Schritt für Schritt</b> ablaufen lassen, um zu sehen, wo etwas schiefgeht. Dein Code wird in diesem Browser gespeichert.</p>';
+  h+='<p class="note">Zu jeder Aufgabe schreibst du den Code selbst. Der Trainer prüft ihn sofort: Zuerst, ob er sich übersetzen lässt (mit verständlichen Fehlermeldungen auf Deutsch), dann wird dein Programm mit mehreren Eingaben getestet. Du kannst deinen Code auch <b>Schritt für Schritt</b> ablaufen lassen, um zu sehen, wo etwas schiefgeht. Dein Code wird in diesem Browser gespeichert. Die Livetest-Aufgaben findest du im eigenen Bereich <a href="#/java/livetests">Livetests</a>.</p>';
   h+='<div class="uprog"><div class="pb"><div class="pf" style="width:'+(n/A.length*100)+'%"></div></div><span>'+n+' von '+A.length+' gelöst</span></div>';
   h+='<a class="callout" href="#/java/pruefung"><span class="ic">⏱</span><div><b>Prüfungsmodus</b><span class="t">Zufällige Aufgaben mit Zeitlimit, ohne Tipps – mit Punkten, Note und Auswertung nach Themen am Ende.</span></div></a>';
   h+='<a class="callout" href="#/java/ueben/frei"><span class="ic">{ }</span><div><b>Freies Programmieren</b><span class="t">Ein leerer Editor: Schreib ein beliebiges Programm, gib Eingaben vor, führ es aus oder klick dich Schritt für Schritt durch.</span></div></a>';
-  var SEC=[["Livetests (selbst programmieren)",/^lt/],["Grundlagen",/^g[1-7]$/],["VO-Kapitel 5–7",/^k\d/],["Fehler finden & Ausgabe vorhersagen",/^g[89]$/],["PS-Aufgabe 06 · Vektoren",/^vk/]], lastSec=null;
+  var SEC=[["Grundlagen",/^g[1-7]$/],["VO-Kapitel 5–7",/^k\d/],["Fehler finden & Ausgabe vorhersagen",/^g[89]$/],["PS-Aufgabe 06 · Vektoren",/^vk/]], lastSec=null;
   h+=foldBar();
   UEBUNG.gruppen.forEach(function(g){
     var list=A.filter(function(x){return x.gruppe===g[0]}), done=list.filter(function(x){return sv[x.id]}).length;
-    if(!list.length) return;
+    if(!list.length||/^lt/.test(g[0])) return;
     var sec="Weitere"; SEC.forEach(function(s){if(s[1].test(g[0]))sec=s[0]});
     if(sec!==lastSec){h+='<h2 class="secttl">'+esc(sec)+'</h2>';lastSec=sec}
     h+=foldSec("ue_"+g[0],esc(g[1]),esc(g[2]),(done?'<b style="color:var(--accent)">'+done+'/'+list.length+' ✓</b>':list.length+' Aufgaben'),list.map(function(x){
@@ -905,12 +939,13 @@ function ueShow(id){
   setAccent("java");
   if(id==="frei"){ueFrei();return}
   var A=UEBUNG.aufgaben, xi=-1; for(var i=0;i<A.length;i++) if(A[i].id===id) xi=i;
+  if(xi>=0){var x0=A[xi]; A=A.filter(function(t){return ueIsLt(t)===ueIsLt(x0)}); xi=A.indexOf(x0);}
   if(xi<0){ueList();return}
   if(A[xi].typ==="vorhersage"){ueVorhersage(A,xi);return}
   var x=A[xi], g=UEBUNG.gruppen.filter(function(q){return q[0]===x.gruppe})[0], sv=ueSolved();
   var draft=store("ue_code_"+id), code=draft!=null?draft:(x.start||"");
   var set0=x.tests[0].set;
-  var h=crumbs([[FACH.java.name,"#/java"],["Selbst programmieren","#/java/ueben"],[x.titel]]);
+  var h=crumbs(ueCrumb(x).concat([[x.titel]]));
   h+='<div class="th"><span class="tag">Aufgabe '+(xi+1)+' · '+esc(g[1])+'</span><h1>'+esc(x.titel)+(sv[id]?' <span class="solved">✓ gelöst</span>':'')+'</h1></div>';
   h+='<div class="task">'+fmtB(x.aufgabe)+'</div>';
   h+='<div class="edwrap">';
@@ -979,13 +1014,15 @@ function ueShow(id){
   }
   document.getElementById("uechk").onclick=check;
 }
+function ueIsLt(x){return /^lt/.test(x.gruppe)}
+function ueCrumb(x){return ueIsLt(x)?[[FACH.java.name,"#/java"],["Livetests","#/java/livetests"]]:[[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Selbst programmieren","#/java/ueben"]]}
 function ueNav(A,xi){
   return '<div class="pn">'+(xi>0?'<a href="#/java/ueben/'+A[xi-1].id+'"><small>← vorherige Aufgabe</small>'+esc(A[xi-1].titel)+'</a>':'')+(xi<A.length-1?'<a class="nx" href="#/java/ueben/'+A[xi+1].id+'"><small>nächste Aufgabe →</small>'+esc(A[xi+1].titel)+'</a>':'')+'</div>';
 }
 function ueVorhersage(A,xi){
   var x=A[xi], id=x.id, g=UEBUNG.gruppen.filter(function(q){return q[0]===x.gruppe})[0], sv=ueSolved();
   var draft=store("ue_code_"+id)||"";
-  var h=crumbs([[FACH.java.name,"#/java"],["Selbst programmieren","#/java/ueben"],[x.titel]]);
+  var h=crumbs(ueCrumb(x).concat([[x.titel]]));
   h+='<div class="th"><span class="tag">Aufgabe '+(xi+1)+' · '+esc(g[1])+'</span><h1>'+esc(x.titel)+(sv[id]?' <span class="solved">✓ gelöst</span>':'')+'</h1></div>';
   h+='<div class="task">'+fmtB(x.aufgabe)+'</div>';
   h+='<div class="codebox static">'+x.code.split("\n").map(function(l,k){return '<div class="cl"><span class="no">'+(k+1)+'</span><span>'+(hlJava(l)||" ")+'</span></div>'}).join("")+'</div>';
@@ -1030,7 +1067,7 @@ function ueVorhersage(A,xi){
 function ueFrei(){
   var code=store("ue_frei"); if(code==null) code='void main() {\n  String name = IO.readln("Wie heißt du? ");\n  IO.println("Hallo " + name + "!");\n}';
   var inp=store("ue_frei_in"); if(inp==null) inp="Anna";
-  var h=crumbs([[FACH.java.name,"#/java"],["Selbst programmieren","#/java/ueben"],["Freies Programmieren"]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Selbst programmieren","#/java/ueben"],["Freies Programmieren"]]);
   h+='<div class="th"><span class="tag">Java · Code-Trainer</span><h1>Freies Programmieren</h1></div>';
   h+='<p class="note">Schreib ein beliebiges Programm (mit <code>void main() { … }</code>). Unten trägst du ein, was bei <code>IO.readln()</code> „eingetippt“ werden soll, eine Eingabe pro Zeile. Unterstützt wird alles bis Kapitel 5: Variablen, if/switch, Schleifen, Methoden, Strings. Arrays und Klassen gehen hier noch nicht.</p>';
   h+='<div class="edwrap"><textarea id="ued" class="ed" spellcheck="false" autocapitalize="off" autocomplete="off">'+esc(code)+'</textarea></div>';
@@ -1098,7 +1135,7 @@ function prFmtTime(sec){sec=Math.max(0,Math.ceil(sec));var m=Math.floor(sec/60),
 function prSetup(){
   setAccent("java"); prStop();
   var st=prState();
-  var h=crumbs([[FACH.java.name,"#/java"],["Prüfungsmodus"]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Prüfungsmodus"]]);
   h+='<div class="th"><span class="tag">Java · Prüfungsmodus</span><h1>Prüfung simulieren</h1></div>';
   if(st&&!st.done){
     h+='<div class="fbx warn"><b>Du hast eine laufende Prüfung.</b> '+st.ids.length+' Aufgaben'+(st.end?', noch '+prFmtTime((st.end-Date.now())/1000)+' Minuten':'')+'.<div class="row" style="margin-top:.6rem"><a class="btn pr" href="#/java/pruefung/laeuft">Weitermachen</a><button class="btn" id="prdrop">Verwerfen</button></div></div>';
@@ -1206,7 +1243,7 @@ function prResult(){
   var X=st.ids.map(prFind), res=X.map(function(x,k){return prGrade(x,st.codes[k]||"")});
   var pts=res.reduce(function(s,r){return s+r.pts},0), max=X.length*10, pct=Math.round(pts/max*1000)/10, note=prNote(pct);
   var dur=st.finished&&st.start?Math.round((st.finished-st.start)/60000):null;
-  var h=crumbs([[FACH.java.name,"#/java"],["Prüfungsmodus","#/java/pruefung"],["Ergebnis"]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Lernen","#/java/lernen"],["Prüfungsmodus","#/java/pruefung"],["Ergebnis"]]);
   h+='<div class="th"><span class="tag">Java · Prüfungsmodus</span><h1>Ergebnis</h1></div>';
   h+='<div class="res"><div class="rs">'+pct+' %</div><p class="rl">'+(pts%1?pts.toFixed(1):pts)+' von '+max+' Punkten'+(dur!=null?' · '+dur+' Minuten':'')+'</p>';
   h+='<div class="rb"><div class="me"><div class="mv">'+note[0]+'</div><div class="ml">Note (Richtwert): '+note[1]+'</div></div><div class="me"><div class="mv">'+res.filter(function(r){return r.ok}).length+'</div><div class="ml">ganz richtig</div></div><div class="me"><div class="mv">'+res.filter(function(r){return !r.ok&&r.pts>0}).length+'</div><div class="ml">teilweise</div></div></div>';
@@ -1255,6 +1292,8 @@ function route(){
   var f=p[0];
   abStop(); if(typeof prStop==="function") prStop(); if(window.ltStop) ltStop(); app.className="wrap"+(f==="java"&&((p[1]==="ablauf"||p[1]==="ueben")&&p[2]||p[1]==="pruefung"&&p[2])?" wide":"");
   if(f==="alle"&&p[1]==="quiz") quiz({all:true});
+  else if(f==="java"&&p[1]==="lernen") subject("java",true);
+  else if(f==="java"&&p[1]==="livetests"&&window.UEBUNG) liveHome();
   else if(f==="java"&&p[1]==="ablauf"&&window.ABLAUF){ if(p[2]) abShow(p[2]); else abList(); }
   else if(f==="java"&&p[1]==="ueben"&&window.UEBUNG&&window.MJ){ if(p[2]) ueShow(p[2]); else ueList(); }
   else if(f==="java"&&p[1]==="pruefung"&&window.UEBUNG&&window.MJ){ if(p[2]==="laeuft") prRun(); else if(p[2]==="ergebnis") prResult(); else prSetup(); }

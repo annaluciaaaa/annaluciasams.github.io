@@ -430,7 +430,7 @@ window.ltLsg=function(k){
   setAccent("java");
   if(!TT[k]){location.hash="#/java/livetest/vorbereitung";return}
   var F=LTF.fragen.filter(function(q){return (q.vb===k||q.mt===k)&&S[q.id]});
-  var h=crumbs([[FACH.java.name,"#/java"],["PS-Tests","#/java/livetest"],["Wochentest 6–8 vorbereiten","#/java/livetest/vorbereitung"],["Lösungen Wochentest "+(+k)]]);
+  var h=crumbs([[FACH.java.name,"#/java"],["Wochentests","#/java/livetest"],["Wochentest 6–8 vorbereiten","#/java/livetest/vorbereitung"],["Lösungen Wochentest "+(+k)]]);
   h+='<div class="th"><span class="tag">Wochentest '+(+k)+' · ③ Lösungen erklärt</span><h1>'+esc(TT[k])+': alle Lösungen Schritt für Schritt</h1></div>';
   h+='<div class="lnintro"><b>So nutzt du die Seite</b><ol><li>Aufgabe lesen und <b>selbst</b> eine Antwort überlegen, am besten auf Papier.</li><li>Dann „Lösung Schritt für Schritt“ aufklappen und Schritt für Schritt vergleichen: An welchem Schritt bin ich abgebogen?</li><li>Den <b>Merksatz</b> am Ende jeder Lösung laut lesen. Genau der bringt im Test die Punkte.</li></ol><div class="row" style="margin-top:.6rem"><button class="btn" id="lsgall">Alle Lösungen aufklappen</button><a class="btn" href="#/java/livetest/lernen/'+k+'">① Lernseite</a><button class="btn pr" id="lsgtest">② Übungstest '+(+k)+'</button></div></div>';
   h+='<nav class="lsgtoc">'+F.map(function(q,i){return '<a href="javascript:void 0" data-go="lsg'+i+'">'+(i+1)+'. '+esc(q.titel)+'</a>'}).join("")+'</nav>';
