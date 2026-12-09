@@ -337,6 +337,14 @@ details.themen[open]>summary::after{transform:rotate(180deg)}
 details.themen>summary .mut{flex:1;text-align:right;font-weight:400}
 details.themen[open]{padding:0 1rem 1rem}
 details.themen[open]>summary{margin:0 -1rem .5rem;border-bottom:1px solid var(--line)}
+details.fold{margin-top:10px}
+details.fold>summary{font-size:15.5px;padding:.75rem 1.1rem}
+details.fold>summary .ft{display:flex;flex-direction:column;gap:2px;min-width:0}
+details.fold>summary .ft small{font-weight:400;font-size:13px;color:var(--muted)}
+details.fold>summary .mut{flex:0 0 auto}
+details.hin>summary{cursor:pointer;font-weight:600;color:var(--ink)}details.hin[open]>summary{margin-bottom:.4rem}
+.secttl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.6rem 0 .1rem}
+.foldbar{display:flex;justify-content:flex-end;gap:8px;margin:.2rem 0 -.2rem}.foldbar button{background:none;border:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:2px 4px}
 
 /* Offene Prüfungsfragen (UNIX) */
 .ofprio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1rem}
@@ -448,11 +456,31 @@ function crumbs(parts){
   return h+'</nav>';
 }
 
+/* ---------- Aufklappbare Abschnitte ---------- */
+var FOLD=(function(){try{return JSON.parse(sessionStorage.getItem("ilern_fold"))||{}}catch(e){return {}}})();
+function foldSec(k,title,desc,meta,inner){
+  return '<details class="themen fold" data-fold="'+k+'"'+(FOLD[k]?' open':'')+'><summary><span class="ft"><b>'+title+'</b>'+(desc?'<small>'+desc+'</small>':'')+'</span><span class="mut sm">'+meta+'</span></summary><div class="topics">'+inner+'</div></details>';
+}
+function foldBar(){return '<div class="foldbar"><button data-foldall="1">Alle aufklappen</button><button data-foldall="0">Alle zuklappen</button></div>'}
+document.addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.fold){FOLD[d.dataset.fold]=d.open;try{sessionStorage.setItem("ilern_fold",JSON.stringify(FOLD))}catch(x){}}},true);
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-foldall]");if(!b)return;var o=b.dataset.foldall==="1";app.querySelectorAll("details.fold").forEach(function(d){d.open=o})});
+/* Themen-Gruppen pro Fach (Themen, die hier fehlen, landen unter „Weitere Themen“) */
+var TGRP={
+  fs:[["Logik & Beweisen","",["intro","aussagen","praedikate","ableitungen"]],["Mengen, Relationen & Funktionen","",["mengen","relationen","funktionen"]],["Zahlen & Automaten","",["zahlen","automaten"]]],
+  dr:[["Kapitel 1 · Codes & Information","Skript S. 3–24",["codes","fest","variabel","info","leitung"]],["Kapitel 2 · Zahlendarstellung","Skript S. 24–40",["polyadisch","negativ","muldiv","gleitkomma"]],["Kapitel 3 · Logik & Schaltungen","Skript S. 40–76",["logik","normalformen","schaltnetze","schaltwerke"]]],
+  java:[["VO Kap. 1–4 · Grundlagen","Erstes Programm, Variablen, Ausdrücke, if/while, Methoden, Typen, Strings, switch",["erstes","variablen","ausdruecke","io","ifwhile","methoden","fehler","typen","boolean","strings","switch"]],
+        ["VO Kap. 5–7 · Schleifen, Arrays, Klassen","Folien S. 81–133",["schleifen","abbruch","arrayskap6","arrays2d","binaersuche","klassen","methodenkap7"]],
+        ["Wiederholungsfragen & VO-Beispiele","Fragen Nr. 1–78 als Lernkarten, Beispielprogramme Kap. 1–3",["wiederholung","wiederholung2","wiederholung3","beispiele"]],
+        ["PS-Aufgabe 06 · Arrays & Vektoren","Grundlagen zu Bsp06 und alle Vektor-Methoden",["arrays","arraymethoden","vektoren"]],
+        ["Alte Mini-Tests 2020 (Test 01–08)","Als Begriffe & Quiz – im Testformat unter PS-Tests",["mt1","mt2","mt3","mt4","mt5","mt6","mt7","mt8"]]],
+  linux:[["Übungsblätter (PS)","Übung 1–4",["uebung1","uebung2","uebung3","uebung4"]],["Prüfungsfragen WS24 & PS-Test","Fragen 1–95 als Lernkarten, typische PS-Test-Aufgaben",["pf1","pf2","pf3","pstest"]],["Linux-Grundlagen (Ergänzung)","Allgemeines Wissen, nicht aus der LV",["grundlagen","navigation","dateien","lesen","rechte","pipes","prozesse","skripte","system"]]]
+};
+
 /* ---------- Home ---------- */
 function home(){
   setAccent("fs");
   var h = '<nav class="top"><span class="brand">Informatik lernen</span><span class="sep">·</span><span>1. Semester</span></nav>';
-  h += '<div class="hero"><h1>Begriffe, Zeichen und Quizfragen – nach deinen Unterlagen.</h1><p>Jedes Fach ist in Themen aufgeteilt, so wie die Foliensätze bzw. Skript-Kapitel. Zu jedem Thema gibt es die Begriffe zum Nachlesen und ein Quiz mit Erklärung, warum was richtig ist.</p></div><div class="subjects">';
+  h += '<div class="hero"><h1>Informatik lernen – nach deinen Unterlagen.</h1><p>Wähle ein Fach. Jedes Fach ist in Themen aufgeteilt, so wie die Foliensätze bzw. Skript-Kapitel – mit Begriffen zum Nachlesen und Quizfragen mit Erklärung. Bei Java und UNIX gibt es zusätzlich Trainer für die PS-Tests und Prüfungen.</p></div><div class="subjects">';
   ORDER.forEach(function(f){
     var F=FACH[f];
     h += '<a class="subj" href="#/'+f+'" style="--c:var(--'+f+')"><h2>'+esc(F.name)+'<span>→</span></h2><p class="sub">'+esc(F.sub)+'</p><div class="stats">'+
@@ -474,13 +502,12 @@ function subject(f){
   if(f==="java"&&window.UEBUNG&&window.ABLAUF){
     var nSolved=Object.keys(ueSolved()).length, hist=store("pr_hist")||[], last=hist.length?hist[hist.length-1].pct:null;
     var M=[];
-    if(window.LTF) M.push(["PS-Tests (Proseminar)","🎯","Wochentests: Test 6, 7, 8 vorbereiten","Die wöchentlichen PS-Tests: deine bisherigen Tests nachspielen, Übungstests für Test 6, 7, 8, alte Tests aus dem PDF und weitere Fragen im Testformat.",LTF.fragen.length+" Fragen","#/java/livetest",' style="grid-column:1/-1;border-top-color:var(--miss)"']);
+    if(window.LTF) M.push(["PS-Tests (Wochentests)","🎯","Wochentest 6–8 vorbereiten","Die wöchentlichen PS-Tests: Lernseiten und Übungstests für Wochentest 6, 7, 8, deine bisherigen Tests nachspielen, alte Mini-Tests 2020 und weitere Fragen im Testformat.",LTF.fragen.length+" Fragen","#/java/livetest",' style="grid-column:1/-1;border-top-color:var(--miss)"']);
     M=M.concat([["1 · Lesen","📖","Begriffe & Quiz","Alle Themen der VO mit Begriffen zum Nachlesen und Quizfragen.",F.themen.length+" Themen","javascript:void 0",' data-scroll="themen"'],
            ["2 · Verstehen","▶","Programme Schritt für Schritt","Beispielprogramme Zeile für Zeile durchklicken: Code, Variablen, Konsole und Erklärung.",ABLAUF.progs.length+" Programme","#/java/ablauf",""],
            ["3 · Üben","✎","Selbst programmieren","Code selbst schreiben, der Trainer prüft ihn sofort und erklärt Fehler – hier sind auch die Livetest-Aufgaben (Livetest 1–3).",UEBUNG.aufgaben.length+" Aufgaben"+(nSolved?" · "+nSolved+" gelöst":""),"#/java/ueben",""],
            ["4 · Testen","⏱","Prüfungsmodus","Zufällige Programmier-Aufgaben aus dem Trainer mit Zeitlimit und ohne Tipps – am Ende Punkte und Note.",last!=null?"Zuletzt: "+last+" %":"5–15 Aufgaben","#/java/pruefung",""]]);
     h += '<div class="modes">'+M.map(function(m){return '<a class="mode" href="'+m[5]+'"'+m[6]+'><span class="mstep">'+m[0]+'</span><span class="mic">'+m[1]+'</span><b>'+m[2]+'</b><span class="mt">'+m[3]+'</span><span class="stat">'+m[4]+'</span></a>'}).join("")+'</div>';
-    h += '<details class="themen" id="themen"'+(window.JAVA_OPEN?' open':'')+'><summary><span>📖 Themen – Begriffe & Quiz</span><span class="mut sm">'+F.themen.length+' Themen · '+count(f,"terms")+' Begriffe · '+count(f,"quiz")+' Fragen</span></summary>';
   }
   if(f==="linux"&&window.PRAXIS){
     h += '<a class="callout" href="#/linux/praxis" style="--java:var(--linux);--java-bg:var(--linux-bg)"><span class="ic">$_</span><div><b>Praxis-Prüfung im Terminal (PS-Test)</b><span class="t">Die 10 Aufgaben vom Praxisblatt (cd, mkdir, wget, wc, tr, sort/uniq, tar, history, Mail) selbst eintippen und sofort prüfen lassen – mit wechselnden Namen.</span></div></a>';
@@ -489,22 +516,25 @@ function subject(f){
     var ost=store("of_st")||{}, ook=Object.keys(ost).filter(function(k){return ost[k]==="ok"}).length;
     h += '<a class="callout" href="#/linux/offen" style="--java:var(--linux);--java-bg:var(--linux-bg)"><span class="ic">✎</span><div><b>Prüfungsfragen WS26 – offen beantworten</b><span class="t">Alle 96 VO-Fragen + PS-Test, nach Priorität sortiert. Antwort selbst schreiben, Kernpunkte werden geprüft.'+(ook?' · '+ook+' von '+OFFEN.fragen.length+' gewusst':'')+'</span></div></a>';
   }
-  if(F.hinweis) h += '<p class="note">'+fmt(F.hinweis)+'</p>';
+  if(F.hinweis) h += '<details class="note hin"><summary>ℹ️ Hinweise zu den Unterlagen</summary><p>'+fmt(F.hinweis)+'</p></details>';
   h += '<div class="row actions">'+(F.zeichen?'<a class="pill" href="#/'+f+'/zeichen">Zeichen & Symbole</a>':'')+
        '<a class="pill pr" href="#/'+f+'/quiz">Alle '+count(f,"quiz")+' Fragen mischen</a>'+(bf!=null?'<span class="stat">Bestes: '+bf+' %</span>':'')+'</div>';
-  h += '<div class="topics">';
-  F.themen.forEach(function(t,i){
-    var b=store("best_"+f+"_"+t.id);
-    h += '<a class="topic" href="#/'+f+'/'+t.id+'"><span class="num">'+(i+1)+'</span><div><h3>'+esc(t.name)+'</h3>'+
-      '<p class="meta">'+t.terms.length+' Begriffe · '+t.quiz.length+' Fragen'+(t.kat?' · '+t.kat.length+'× '+(F.katName||'Fragenkatalog'):'')+' · '+esc(t.quelle)+'</p>'+
-      (b!=null?'<p class="best">Bestes Quiz-Ergebnis: '+b+' %</p>':'')+'</div></a>';
+  h += '<h2 class="secttl" id="themen">📖 Themen – Begriffe & Quiz <span style="text-transform:none;letter-spacing:0;font-weight:400">· '+F.themen.length+' Themen · '+count(f,"terms")+' Begriffe · '+count(f,"quiz")+' Fragen</span></h2>'+foldBar();
+  var used={}, grp=(TGRP[f]||[]).map(function(g){return [g[0],g[1],g[2].filter(function(id){return topicIdx(f,id)>=0&&(used[id]=1)})]}).filter(function(g){return g[2].length});
+  var rest=F.themen.filter(function(t){return !used[t.id]}).map(function(t){return t.id});
+  if(rest.length) grp.push([grp.length?"Weitere Themen":"Alle Themen","",rest]);
+  grp.forEach(function(g,gi){
+    var inner="", nq=0, done=0;
+    g[2].forEach(function(id){
+      var i=topicIdx(f,id), t=F.themen[i], b=store("best_"+f+"_"+t.id); nq+=t.quiz.length; if(b!=null) done++;
+      inner += '<a class="topic" href="#/'+f+'/'+t.id+'"><span class="num">'+(i+1)+'</span><div><h3>'+esc(t.name)+'</h3>'+
+        '<p class="meta">'+t.terms.length+' Begriffe · '+t.quiz.length+' Fragen'+(t.kat?' · '+t.kat.length+'× '+(F.katName||'Fragenkatalog'):'')+' · '+esc(t.quelle)+'</p>'+
+        (b!=null?'<p class="best">Bestes Quiz-Ergebnis: '+b+' %</p>':'')+'</div></a>';
+    });
+    h += foldSec(f+"_t"+gi, esc(g[0]), esc(g[1]), g[2].length+' Themen · '+nq+' Fragen'+(done?' · '+done+' geübt':''), inner);
   });
-  h += '</div>';
-  if(f==="java"&&window.UEBUNG&&window.ABLAUF) h += '</details>';
   app.innerHTML = h;
-  var det=document.getElementById("themen");
-  if(det&&det.tagName==="DETAILS") det.addEventListener("toggle",function(){window.JAVA_OPEN=det.open});
-  var sc=app.querySelector('[data-scroll]'); if(sc) sc.onclick=function(){var d=document.getElementById(sc.dataset.scroll); if(d.tagName==="DETAILS"){d.open=true;window.JAVA_OPEN=true} d.scrollIntoView({behavior:'smooth'})};
+  var sc=app.querySelector('[data-scroll]'); if(sc) sc.onclick=function(){document.getElementById(sc.dataset.scroll).scrollIntoView({behavior:'smooth'})};
 }
 
 /* ---------- Topic header ---------- */
@@ -690,15 +720,14 @@ function abList(){
   setAccent("java");
   var h=crumbs([[FACH.java.name,"#/java"],["Schritt für Schritt"]]);
   h+='<div class="th"><span class="tag">Java · interaktiv</span><h1>Programme Schritt für Schritt</h1></div>';
-  h+='<p class="note">Wähle ein Programm und klick dich mit <b>Weiter</b> durch. Die markierte Zeile ist die, die <b>gerade ausgeführt</b> wurde. Rechts siehst du, was in den <b>Variablen</b> steht (gelb = hat sich gerade geändert) und was in der <b>Konsole</b> erscheint. Oben steht jeweils, was passiert und warum. Bei Programmen mit Eingabe kannst du eigene Werte ausprobieren. Alle Ausgaben stimmen mit echtem Java 25 überein.</p>';
+  h+='<p class="note">Wähle ein Programm und klick dich mit <b>Weiter</b> durch. Die markierte Zeile ist die, die <b>gerade ausgeführt</b> wurde. Rechts siehst du, was in den <b>Variablen</b> steht (gelb = hat sich gerade geändert) und was in der <b>Konsole</b> erscheint. Oben steht jeweils, was passiert und warum. Bei Programmen mit Eingabe kannst du eigene Werte ausprobieren. Alle Ausgaben stimmen mit echtem Java 25 überein.</p>'+foldBar();
   ABLAUF.gruppen.forEach(function(g){
     var list=ABLAUF.progs.filter(function(p){return p.gruppe===g[0]});
-    h+='<div class="grp"><h2>'+esc(g[1])+'</h2><p>'+esc(g[2])+'</p></div><div class="topics">';
-    list.forEach(function(p){
+    if(!list.length) return;
+    h+=foldSec("ab_"+g[0],esc(g[1]),esc(g[2]),list.length+' Programme',list.map(function(p){
       var n=ABLAUF.progs.indexOf(p)+1;
-      h+='<a class="topic" href="#/java/ablauf/'+p.id+'"><span class="num">'+n+'</span><div><h3>'+esc(p.name)+'</h3><p class="meta">'+esc(p.kurz)+(p.inputs.length?' · mit Eingabe':'')+'</p></div></a>';
-    });
-    h+='</div>';
+      return '<a class="topic" href="#/java/ablauf/'+p.id+'"><span class="num">'+n+'</span><div><h3>'+esc(p.name)+'</h3><p class="meta">'+esc(p.kurz)+(p.inputs.length?' · mit Eingabe':'')+'</p></div></a>';
+    }).join(""));
   });
   app.innerHTML=h;
 }
@@ -858,14 +887,17 @@ function ueList(){
   h+='<div class="uprog"><div class="pb"><div class="pf" style="width:'+(n/A.length*100)+'%"></div></div><span>'+n+' von '+A.length+' gelöst</span></div>';
   h+='<a class="callout" href="#/java/pruefung"><span class="ic">⏱</span><div><b>Prüfungsmodus</b><span class="t">Zufällige Aufgaben mit Zeitlimit, ohne Tipps – mit Punkten, Note und Auswertung nach Themen am Ende.</span></div></a>';
   h+='<a class="callout" href="#/java/ueben/frei"><span class="ic">{ }</span><div><b>Freies Programmieren</b><span class="t">Ein leerer Editor: Schreib ein beliebiges Programm, gib Eingaben vor, führ es aus oder klick dich Schritt für Schritt durch.</span></div></a>';
+  var SEC=[["Livetests (selbst programmieren)",/^lt/],["Grundlagen",/^g[1-7]$/],["VO-Kapitel 5–7",/^k\d/],["Fehler finden & Ausgabe vorhersagen",/^g[89]$/],["PS-Aufgabe 06 · Vektoren",/^vk/]], lastSec=null;
+  h+=foldBar();
   UEBUNG.gruppen.forEach(function(g){
     var list=A.filter(function(x){return x.gruppe===g[0]}), done=list.filter(function(x){return sv[x.id]}).length;
-    h+='<div class="grp"><h2>'+esc(g[1])+' <small class="gd">'+done+'/'+list.length+'</small></h2><p>'+esc(g[2])+'</p></div><div class="topics">';
-    list.forEach(function(x){
+    if(!list.length) return;
+    var sec="Weitere"; SEC.forEach(function(s){if(s[1].test(g[0]))sec=s[0]});
+    if(sec!==lastSec){h+='<h2 class="secttl">'+esc(sec)+'</h2>';lastSec=sec}
+    h+=foldSec("ue_"+g[0],esc(g[1]),esc(g[2]),(done?'<b style="color:var(--accent)">'+done+'/'+list.length+' ✓</b>':list.length+' Aufgaben'),list.map(function(x){
       var k=A.indexOf(x)+1;
-      h+='<a class="topic" href="#/java/ueben/'+x.id+'"><span class="num'+(sv[x.id]?' ok':'')+'">'+(sv[x.id]?'✓':k)+'</span><div><h3>'+esc(x.titel)+'</h3><p class="meta">'+esc(x.kurz||x.aufgabe.split("\n")[0].replace(/`/g,"").replace(/\*\*/g,""))+'</p></div></a>';
-    });
-    h+='</div>';
+      return '<a class="topic" href="#/java/ueben/'+x.id+'"><span class="num'+(sv[x.id]?' ok':'')+'">'+(sv[x.id]?'✓':k)+'</span><div><h3>'+esc(x.titel)+'</h3><p class="meta">'+esc(x.kurz||x.aufgabe.split("\n")[0].replace(/`/g,"").replace(/\*\*/g,""))+'</p></div></a>';
+    }).join(""));
   });
   app.innerHTML=h;
 }

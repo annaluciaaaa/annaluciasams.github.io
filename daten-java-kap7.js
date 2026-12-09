@@ -138,7 +138,7 @@ quiz:[
 {q:"Was braucht man, um ein Objekt zu erzeugen?",o:["new","den Klassennamen mit ()","return","eine for-Schleife"],c:[0,1],e:"new Date()"},
 {q:"Welche Arten von Methoden gibt es (Kap. 7)?",o:["ohne Rückgabewert (void)","mit Rückgabewert (Typ statt void)","nur mit Parametern","nur ohne Parameter"],c:[0,1],e:"Mit Rückgabewert braucht return ausdruck;"},
 {q:"Darf in einer void-Methode `return;` stehen?",o:["Ja, es beendet die Methode","Nein, nie","Nur am Ende","Nur mit Wert"],c:[0],e:"Es ist nicht nötig, aber erlaubt."}]});
-FACH.java.hinweis=FACH.java.hinweis+" Neu (Folien bis S. 133): binäre Suche, typische Schleifenfehler, Overflow und Kapitel 7 (Klassen, Objekte, Methoden), dazu Wiederholungsfragen 65–78.";
+FACH.java.hinweis="Die Vorlesung verwendet Java 25 mit kompakter Syntax: Ein Programm beginnt mit void main() { … } und gibt mit IO.println(…) aus. Eingebaut sind die Folien bis S. 133 (Kap. 1–7: bis Klassen, Objekte, Methoden). Die Themen sind in Abschnitte gegliedert – zum Aufklappen antippen. Unter jedem Thema siehst du, welche Wiederholungsfragen dazugehören; die Fragen 1–78 gibt es auch als Lernkarten (Tipp: „Erklärungen verdecken“ anhaken). Die alten PS-Mini-Tests 2020 sind an Java 25 angepasst und haben teils abgewandelte Fragen („Variante“).";
 FACH.java.zeichen.push({g:"Klassen (Kap. 7)",rows:[
 ["class Date { … }","Klasse","neuer Typ mit Attributen",""],["new Date()","Objekt erzeugen","liefert Zeiger",""],
 ["today.day","Dot-Notation","Instanzvariable lesen/schreiben",""],["konto.deposit(5)","Methodenaufruf","über ein Objekt",""],

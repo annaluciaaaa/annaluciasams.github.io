@@ -364,12 +364,12 @@ window.ofHome=function(){
      '<button class="pill" id="ofreset">Fortschritt zurücksetzen</button></div>';
   h+='<p class="sm mut" style="margin:-.4rem 0 1rem">A = Grundbefehle, Rechte, Pfade, ssh, Web-Space, PS-Test – kommt in mehreren Fragen und den Übungen vor. B = solide Befehle und Begriffe. C = Detail- und Allgemeinwissen; die im PDF <i>kursiv</i> gesetzten Fragen (67–70, 79–81, 85) sind evtl. neu oder weniger wichtig.</p>';
   [1,2,3].forEach(function(p){
-    h+='<h2 class="sh"><span class="ofbadge p'+p+'">'+PRIO[p]+'</span> '+PRIOTXT[p]+'</h2><div class="oflist">';
+    var k="of_p"+p; h+='<details class="themen fold" data-fold="'+k+'"'+((window.FOLD||{})[k]?' open':'')+'><summary><span class="ft"><b><span class="ofbadge p'+p+'">'+PRIO[p]+'</span> '+PRIOTXT[p]+'</b></span><span class="mut sm">'+ORDERED.filter(function(x){return x.p===p}).length+' Fragen</span></summary><div class="oflist">';
     ORDERED.filter(function(x){return x.p===p}).forEach(function(x){
       var s=st[x.n]||"";
       h+='<a class="ofi '+s+'" href="#/linux/offen/'+x.n+'"><span class="ofn">'+(x.ps?x.n:x.n+'.')+'</span><span class="ofq">'+esc(x.q)+(x.kursiv?' <i class="mut">(kursiv)</i>':'')+'</span><span class="ofdot"></span></a>';
     });
-    h+='</div>';
+    h+='</div></details>';
   });
   app.innerHTML=h;
   function go(mode,prio){window.OF_MODE=mode;window.OF_PRIO=prio||null;var n=ofNext(null);if(n)location.hash="#/linux/offen/"+n}

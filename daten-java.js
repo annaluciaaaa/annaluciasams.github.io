@@ -5,7 +5,7 @@ window.FACH = window.FACH || {};
 FACH.java = {
   name: "Programmieren in Java",
   kurz: "Java",
-  sub: "Einführung in die Programmierung – Begriffe & Quiz, Programme Schritt für Schritt, Code-Trainer zum Selberschreiben und Prüfungsmodus",
+  sub: "Einführung in die Programmierung – PS-Tests, Begriffe & Quiz, Programme Schritt für Schritt, Code-Trainer und Prüfungsmodus",
   hinweis: "Die Vorlesung verwendet Java 25 mit kompakter Syntax: Ein Programm beginnt mit void main() { … } und gibt mit IO.println(…) aus. Klassen kommen erst später. Unter jedem Thema siehst du, welche Wiederholungsfragen dazugehören. Die Beispielprogramme aus der VO (Kap01–Kap03) stehen mit Code und Schritt-für-Schritt-Erklärung im Thema „Beispielprogramme“, die Wiederholungsfragen 1–42 als Lernkarten im Thema „Wiederholungsfragen“ (Tipp: „Erklärungen verdecken“ anhaken). Ganz unten folgen die alten PS-Mini-Tests von 2020 mit abgewandelten Fragen („Variante“). Ihr Code ist an Java 25 angepasst. Mini-Test 5–8 greifen schon auf später vor (Arrays, Klassen, Vererbung).",
   katName: "Wiederholungsfragen",
   themen: [
@@ -408,7 +408,7 @@ FACH.java = {
   },
 
   /* ---------------------------------------------------------- */
-  { id: "beispiele", name: "Beispielprogramme Kap. 1–3 – so funktionieren sie", quelle: "VO-Beispiele Kap01–Kap03 (.java-Dateien)",
+  { id: "beispiele", name: "VO-Beispielprogramme Kap. 1–3 erklärt", quelle: "VO-Beispiele Kap01–Kap03 (.java-Dateien)",
     terms: [
       ["Kreis.java (Kap. 1)", "Berechnet Umfang und Fläche eines Kreises mit fest eingetragenem Radius.\n1. `double umfang, flaeche;` deklariert zwei Variablen für Kommazahlen – noch ohne Wert.\n2. `final double PI = 3.14159;` ist eine Konstante: final heißt, der Wert kann später nicht mehr geändert werden. Konstanten schreibt man in GROSSBUCHSTABEN.\n3. `double radius = 30.5;` – Deklaration und Initialisierung in einem Schritt.\n4. Die Formeln rechts vom = werden ausgerechnet und das Ergebnis in die Variable links geschrieben (Zuweisung).\n5. `IO.println(\"Umfang  = \" + umfang);` – das + hängt die Zahl an den Text an (Konkatenation), dann wird die Zeile ausgegeben.", "Ausgabe: Umfang  = 191.63699",
        "void main(){\n  double umfang, flaeche;\n  final double PI = 3.14159;\n\n  double radius = 30.5;\n\n  umfang = 2 * PI * radius;\n  flaeche = PI * radius * radius;\n\n  IO.println(\"Umfang  = \" + umfang);\n  IO.println(\"Flaeche = \" + flaeche);\n}"],

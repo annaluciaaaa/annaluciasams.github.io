@@ -279,7 +279,7 @@ void main() {
 Array.prototype.push.apply(UEBUNG.aufgaben,X);
 var G=UEBUNG.gruppen, at=G.length;
 G.forEach(function(g,i){if(g[0]==="k6")at=i+1});
-G.splice(at,0,["k7","VO Kap. 6 Ende + 7 · Binäre Suche & Klassen","Binäre Suche, Overflow, Klassen, Objekte, Methoden, return (Folien S. 113–133)"]);
+G.splice(at,0,["k7","VO Kap. 6–7 · Binäre Suche & Klassen","Binäre Suche, Overflow, Klassen, Objekte, Methoden, return (Folien S. 113–133)"]);
 var r={}; G.forEach(function(g,i){r[g[0]]=i}); UEBUNG.aufgaben.sort(function(a,b){return r[a.gruppe]-r[b.gruppe]});
 if(!window.ABLAUF) return;
 /* Original-Programme der VO (Vorlesung/Kap06, Kap07) */

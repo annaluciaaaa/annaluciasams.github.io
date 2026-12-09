@@ -4,7 +4,7 @@ window.FACH = window.FACH || {};
 FACH.linux = {
   name: "Einführung UNIX",
   kurz: "UNIX",
-  sub: "PS & VO – Übungsblätter + Prüfungsfragen + Linux-Grundlagen, Befehle & Quiz",
+  sub: "PS & VO – Übungsblätter, Prüfungsfragen, Praxis-Prüfung im Terminal und Linux-Grundlagen",
   hinweis: "Thema 1–4 folgen den Übungsblättern 1–4 aus dem PS. Danach kommen die typischen Prüfungsfragen 1–95 aus der VO (WS24) als Lernkarten und die typischen PS-Test-Aufgaben. Die Vorlagen enthalten keine Lösungen: Die Antworten sind selbst erstellt, nicht offiziell. Die übrigen Themen sind allgemeine Linux-Grundlagen zum Vor- und Nachlernen. Tipp: Probier jeden Befehl selbst im Terminal aus (auf dem Mac läuft die zsh, fast alles funktioniert gleich).",
   themen: [
 
