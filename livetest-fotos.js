@@ -123,4 +123,95 @@ IO.println(a[2]-a[0]);`,"9",
 "i = 0: a[1] = 3 · 2 = 6. i = 1: a[2] = 6 · 2 = 12 (der neue Wert von a[1] wird schon benutzt). 12 - 3 = 9. (In der anderen Variante läuft die Schleife rückwärts – dort kommt 10 heraus.)");
 /* die 4 Fragen von den ersten Fotos (Test 5) gehören auch hierher */
 ["lt_g_charcast","lt_a_rueck","lt_nonunique","lt_max"].forEach(function(id){F.forEach(function(q){if(q.id===id)q.ft="5"})});
+
+/* ---------- Wochentest 6: 2D-Arrays (Fotos 2026-12-09) ---------- */
+ft="6";
+add({id:"gueltig",typ:"gueltig",min:1,titel:"Gültiger Java-Code?",text:"Ist nachfolgender Programmcode gültiger Java-Code?",code:R`double[][] mx = new double[3][2];
+double d = mx[1][1];
+mx[0][0] = d + 5.0;`,ok:true,e:"True. new double[3][2] legt 3 Zeilen mit je 2 Spalten an, alle mit 0.0 gefüllt. mx[1][1] gibt es (Zeile 1 < 3, Spalte 1 < 2), also ist d = 0.0. Danach wird mx[0][0] = 5.0. Kein Fehler – weder beim Kompilieren noch beim Ausführen."});
+mf("rotate_de",6,"rotate90 reparieren (Variante 1)","Die folgende fehlerhafte Methode gibt ein neu erzeugtes 2D-Array zurück, in welchem die Werte des übergebenen 2D-Arrays m um 90 Grad im Uhrzeigersinn gedreht wurden. Der Parameter m wird nicht verändert. Es ist anzunehmen, dass jedes innere Array die selbe Länge hat. Wählen Sie jene Zeilen aus, die die Methode korrekt machen.",
+R`1: int[][] rotate90(int[][] m) {
+2:   int rows = m.length;
+3:   int cols = m.length;
+4:   int[][] rot = new int[cols][rows];
+5:   for (int r = 0; r < rows; r++) {
+6:     for (int c = 0; c < cols; c++) {
+7:       rot[c][rows - r] = m[r][c];
+       }
+     }
+8:   return rot;
+   }`,["4: int[][] rot = m;","3: int cols = m[0].length;","7: rot[c][rows - 1 - r] = m[r][c];","8: return m;"],[1,2],
+"Zwei Fehler. Zeile 3: Die Spaltenanzahl ist die Länge einer Zeile, also m[0].length – m.length ist die Zeilenanzahl (falsch, sobald die Matrix nicht quadratisch ist). Zeile 7: Für r = 0 wäre rows - r = rows → ArrayIndexOutOfBounds. Der letzte Index ist rows - 1, deshalb rows - 1 - r: Zeile 0 von m wird zur letzten Spalte von rot. Zeile 4 (new int[cols][rows]) und 8 (return rot) stimmen schon; rot = m würde m verändern, return m gäbe das Original zurück. Beispiel: {{1,2,3},{4,5,6}} → {{4,1},{5,2},{6,3}}.",true);
+mf("rotate_en",6,"rotate90 reparieren (Variante 2)","Gleiche Aufgabe, andere Fehler: Die Methode soll ein neues 2D-Array zurückgeben, in dem m um 90 Grad im Uhrzeigersinn gedreht ist; m wird nicht verändert, alle inneren Arrays sind gleich lang. Wählen Sie jene Zeilen aus, die die Methode korrekt machen.",
+R`1: int[][] rotate90(int[][] m) {
+2:   int rows = m.length;
+3:   int cols = m[0].length;
+4:   int[][] rot = new int[rows][cols];
+5:   for (int r = 0; r < rows; r++) {
+6:     for (int c = 0; c < cols; c++) {
+7:       rot[c][rows - 1 - r] = m[r][c];
+       }
+     }
+8:   return m;
+   }`,["8: return rot;","7: rot[c][rows - r] = m[r][c];","4: int[][] rot = new int[cols][rows];","3: int cols = m.length;"],[0,2],
+"Zeile 8: Zurückgegeben werden muss das neue Array rot, nicht m. Zeile 4: Beim Drehen werden aus Zeilen Spalten – rot braucht cols Zeilen und rows Spalten, also new int[cols][rows] (Zeile 7 schreibt ja rot[c][…]). Zeile 3 und 7 sind hier schon richtig; die angebotenen Alternativen (m.length, rows - r) wären genau die Fehler aus Variante 1.",true);
+mf("trace",6,"Spur einer Matrix – welche Methoden leisten das Gleiche?","Die folgende Methode berechnet die Spur (Summe der Elemente der Hauptdiagonale, also der Elemente mit gleichem Zeilen- und Spaltenindex) einer quadratischen Matrix. Welche der folgenden Methoden leisten das Gleiche?",
+R`int trace(int[][] m) {
+  int trace = 0;
+  for (int i = 0; i < m.length; i++) {
+    for (int j = 0; j < m.length; j++) {
+      if (i == j)
+        trace += m[i][j];
+    }
+  }
+  return trace;
+}`,[R`int trace(int[][] m) {
+  int trace = 0;
+  for (int j = 0; j < m.length; j++)
+    trace += m[j][j];
+  return trace;
+}`,R`int trace(int[][] m) {
+  int trace = 0;
+  for (int i = 0; i < m.length; i++) {
+    for (int j = 0; j < m.length; j++) {
+      if (i == j)
+        trace += m[i][0];
+    }
+  }
+  return trace;
+}`,R`int trace(int[][] m) {
+  int trace = 0;
+  for (int i = 0; i < m.length; i++) {
+    for (int j = i; j < m.length; j++) {
+      if (i == j)
+        trace = trace + m[j][i];
+    }
+  }
+  return trace;
+}`,R`int trace(int[][] m) {
+  int trace = 0;
+  for (int i = 0; i < m.length; i++) {
+    for (int j = 0; j < m.length; j++) {
+      if (i > j)
+        trace += m[i][j];
+    }
+  }
+  return trace;
+}`],[0,2],
+"Die Diagonale sind m[0][0], m[1][1], m[2][2] … A richtig: eine Schleife reicht, m[j][j]. B falsch: m[i][0] nimmt immer die erste Spalte (Beispiel {{1,2,3},{4,5,6},{7,8,9}}: 1+4+7 = 12 statt 15). C richtig: j startet bei i, und bei i == j ist m[j][i] = m[i][i] – Ergebnis 15. D falsch: i > j summiert die Elemente unter der Diagonale (4+7+8 = 19).",true);
+mf("transform",4,"2D-Array nach transform","Wie sieht das 2D-Array nach dem Methodenaufruf transform(m) aus?",
+R`void transform(int[][] m) {
+  for (int i = 0; i < m.length; i++) {
+    for (int j = i+1; j < m[i].length; j++)
+      m[j][i] = m[i][j];
+  }
+}
+
+int[][] m = new int[][]
+{
+  {0, 1, 2},
+  {3, 4, 5},
+  {6, 7, 8}
+};`,["{\n  {0, 3, 6}\n  {1, 4, 7}\n  {2, 5, 8}\n}","{\n  {0, 3, 6}\n  {3, 4, 7}\n  {6, 7, 8}\n}","{\n  {0, 1, 2}\n  {1, 4, 5}\n  {2, 5, 8}\n}","// Das 2D-Array bleibt unverändert."],[2],
+"Falle: Das ist kein Transponieren (A)! Es wird nur kopiert, nicht getauscht. j läuft rechts von der Diagonale (j > i), und m[j][i] (unter der Diagonale) wird mit m[i][j] (über der Diagonale) überschrieben. i = 0: m[1][0] = m[0][1] = 1, m[2][0] = m[0][2] = 2. i = 1: m[2][1] = m[1][2] = 5. i = 2: keine Runde. Die obere Hälfte bleibt, die untere wird zum Spiegelbild: {{0,1,2},{1,4,5},{2,5,8}}. Die alten Werte 3, 6, 7 sind weg. Mit Java geprüft.",true);
 })();
