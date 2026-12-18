@@ -1,15 +1,28 @@
 {
-  "name": "Informatik lernen · 1. Semester",
-  "short_name": "Informatik",
-  "start_url": "./",
+  "name": "Java lernen",
+  "short_name": "Java",
+  "start_url": "./#/java",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fafaf9",
-  "theme_color": "#534AB7",
+  "theme_color": "#C2410C",
   "lang": "de",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

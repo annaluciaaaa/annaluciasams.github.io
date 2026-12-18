@@ -1,14 +1,13 @@
 /* Offline-Cache für die Lernseite.
    Online: immer frisch aus dem Netz (und Cache aktualisieren).
    Offline: aus dem Cache. Seeberghof (Videos/Fotos) und Fensterplatz werden nicht angefasst. */
-var CACHE = "ilern-v1";
+var CACHE = "ilern-v2";
 var FONTS = "ilern-fonts-v1";
-var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
-  "./biochemie_quiz.html", "./biochemie_quiz1.html", "./biochemie_quiz2.html", "./biochemie_quiz3.html", "./biochemie_quiz_all.html"];
+var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 var FONT_CSS = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap";
 
 function skip(url){
-  return /\/(seeberghof|fensterplatz|Schober|Seeblick|Schafberg|images)\//.test(url.pathname) || /\.(mp4|jpe?g)$/i.test(url.pathname);
+  return /\/(seeberghof|fensterplatz|Schober|Seeblick|Schafberg|images)\//.test(url.pathname) || /biochemie|signalradar|legal/.test(url.pathname) || /\.(mp4|jpe?g)$/i.test(url.pathname);
 }
 
 self.addEventListener("install", function(e){
