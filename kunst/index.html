@@ -22,12 +22,14 @@ header{background:var(--wall);color:#f7ece6;background-image:radial-gradient(ell
 header h1{font-size:clamp(34px,5vw,52px)}
 header p{max-width:62ch;color:#e6cfc6;margin:10px 0 22px}
 .frame{background:#2a0b12;border:10px solid var(--gold);border-image:linear-gradient(135deg,#f0cf7a,#9c7426,#e8c262,#8a6420) 1;box-shadow:0 18px 40px #0007,inset 0 0 0 1px #0006;padding:clamp(12px,2vw,22px)}
-.ticks{display:grid;grid-template-columns:minmax(0,13em) 1fr;gap:10px;font-size:13px;color:#cfb3a9}
+.ticks{display:grid;grid-template-columns:minmax(0,13rem) 1fr 6.2rem;gap:10px;font-size:13px;color:#cfb3a9}
 .ticks div{position:relative;height:20px}
-.ticks span{position:absolute;transform:translateX(-50%)}
-.row{display:grid;grid-template-columns:minmax(0,13em) 1fr;gap:10px;align-items:center;text-decoration:none;padding:3px 0;border-radius:6px}
+#ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,13rem) 1fr 6.2rem;gap:10px;align-items:center;text-decoration:none;padding:3px 0;border-radius:6px}
 .row .nm{font-size:14px;color:#f3e3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-.row .tr{position:relative;height:22px;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 10%)}
+.row .tr{position:relative;height:22px;background:var(--grid)}
+.row .yr{font-size:13px;color:#e6cfc6;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row:hover .yr,.row.on .yr{color:#fff;font-weight:600}
 .row i{position:absolute;top:2px;bottom:2px;border-radius:4px;box-shadow:inset 0 -6px 0 #0002,inset 0 1px 0 #fff5}
 .row:hover .nm,.row.on .nm{color:#fff;font-weight:600}
 .row.on .tr{outline:2px solid var(--gold);outline-offset:1px;border-radius:4px}
@@ -90,6 +92,12 @@ ul.mk li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:var(--gold)}}
 footer{background:var(--wall);color:#e6cfc6;font-size:14px}
 [hidden]{display:none!important}
+.art .pic{margin:-20px -20px 4px;height:200px;background:var(--line);border-radius:12px 12px 0 0;overflow:hidden}
+.art .pic img,.dpic img{width:100%;height:100%;object-fit:cover;display:block}
+.dpic{margin:0;background:#111}
+.dpic img{height:auto;max-height:60vh;object-fit:contain}
+.dpic figcaption{font-size:13px;color:#ccc;padding:6px 24px 8px}
+.dpic figcaption a{color:#fff}
 .vband{background:var(--c);color:#fff}
 .vband a{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;text-decoration:none;color:#fff}
 .vband b{font:400 clamp(24px,3.5vw,34px)/1.1 "DM Serif Display",Georgia,serif}
@@ -146,7 +154,7 @@ dialog::backdrop{background:#1a080dcc}
 .df #dx{background:var(--wall);color:#fff;border-color:var(--wall)}
 .df label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer}
 .df input{width:20px;height:20px;accent-color:var(--wall)}
-@media(max-width:600px){.ticks,.row{grid-template-columns:minmax(0,8.5em) 1fr}.row .nm{font-size:13px}}
+@media(max-width:600px){.ticks,.row{grid-template-columns:minmax(0,6.5rem) 1fr 5rem;gap:6px}.row .nm,.row .yr{font-size:12px}.ticks .mn,.ticks .m2{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar i,.row .tr{transition:all .2s}}
 </style>
 </head>
@@ -156,7 +164,7 @@ dialog::backdrop{background:#1a080dcc}
   <h1>Kunstepochen &amp; Künstlerinnen</h1>
   <p>Von der Renaissance bis heute: Was in der Welt geschah, wie die Kunst darauf antwortete – und welche Frauen sie geprägt haben, oft gegen Akademien, Zünfte und Kunstgeschichtsbücher. Wähle eine Epoche auf dem Zeitstrahl. <a href="../kuenstler/" style="color:#fff">Zum Gegenstück mit Künstlern →</a></p>
   <div class="frame">
-   <div class="ticks"><span></span><div id="ticks"></div></div>
+   <div class="ticks"><span></span><div id="ticks"></div><span></span></div>
    <div id="tl"></div>
   </div>
  </div>
@@ -190,6 +198,7 @@ dialog::backdrop{background:#1a080dcc}
 
 <script src="stroemungen.js"></script>
 <script src="vertiefung.js"></script>
+<script src="bilder.js"></script>
 <script src="details-frauen.js"></script>
 <script>
 {
@@ -425,8 +434,10 @@ const save=()=>{try{localStorage.setItem("kunst-gelernt",JSON.stringify(done))}c
 /* zeitachse: gestaucht, damit das dichte 20. Jahrhundert lesbar bleibt */
 const P=[[1400,0],[1700,22],[1850,40],[1900,53],[1950,74],[2026,100]];
 const sx=y=>{for(let i=1;i<P.length;i++)if(y<=P[i][0]){const[a,pa]=P[i-1],[b,pb]=P[i];return pa+(y-a)/(b-a)*(pb-pa)}return 100};
-$("ticks").innerHTML=[1400,1600,1800,1900,1950,2000].map(y=>`<span style="left:${sx(y)}%">${y}</span>`).join("");
-$("tl").innerHTML=E.map(e=>`<a class="row" id="r-${e.id}" href="#${e.id}" aria-label="${e.n}, ${e.a} bis ${e.b===2026?"heute":e.b}"><span class="nm">${e.n}</span><span class="tr"><i style="left:${sx(e.a)}%;width:${sx(e.b)-sx(e.a)}%;background:${e.c}"></i></span></a>`).join("");
+const TK=[[1400],[1500,1],[1600,2],[1700,1],[1800],[1850,1],[1900,3],[1925,1],[1950,2],[1975,1],[2000]];
+$("ticks").innerHTML=TK.map(([y,m])=>`<span${m?` class="${m===1?"mn":"m2"}"`:""} style="left:${sx(y)}%">${y}</span>`).join("");
+$("tl").style.setProperty("--grid",TK.map(([y,m])=>`linear-gradient(90deg,transparent calc(${sx(y)}% - .5px),${m===1?"#ffffff14":"#ffffff33"} calc(${sx(y)}% - .5px),${m===1?"#ffffff14":"#ffffff33"} calc(${sx(y)}% + .5px),transparent calc(${sx(y)}% + .5px))`).join(","));
+$("tl").innerHTML=E.map(e=>`<a class="row" id="r-${e.id}" href="#${e.id}" aria-label="${e.n}, ${e.a} bis ${e.b===2026?"heute":e.b}"><span class="nm">${e.n}</span><span class="tr"><i style="left:${sx(e.a)}%;width:${sx(e.b)-sx(e.a)}%;background:${e.c}"></i></span><span class="yr">${e.a}–${e.b===2026?"heute":e.b}</span></a>`).join("");
 
 let cur="impressionismus";
 const yrs=e=>`ca. ${e.a} – ${e.b===2026?"heute":e.b}`;
@@ -445,6 +456,7 @@ function epoch(id){
   <div class="subs">${e.s.map(([a,b],i)=>`<button type="button" class="sub" data-s="${i}"><b>${a}</b><span>${b}</span><span class="more">Mehr erfahren →</span></button>`).join("")}</div></div></div>
  <div class="band" style="background:var(--card)"><div class="in"><h3>Wichtige Künstlerinnen</h3>
   <div class="arts">${e.f.map(f=>{const k=slug(f.n);return `<article class="art" id="a-${k}" style="background:var(--bg)">
+   ${IMG[f.n]?`<div class="pic"><img loading="lazy" src="${ipath(IMG[f.n],500)}" alt="${esc(f.w)} – ${esc(f.n)}" onerror="this.parentNode.remove()"></div>`:""}
    <h4>${f.n}</h4><div class="meta">${f.l} · ${f.o}</div>
    <div class="wk">${f.w}</div><p>${f.t}</p>
    <div class="bot"><label><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}> gelernt</label><button type="button" class="ab" data-a="${k}">Mehr erfahren →</button></div></article>`}).join("")}</div>
@@ -475,6 +487,10 @@ let go=null;
 $("list").addEventListener("click",ev=>{const b=ev.target.closest(".nb");if(b){showA(b.dataset.a,true);return}const a=ev.target.closest("[data-go]");if(a)go=a.dataset.go});
 $("q").addEventListener("input",listView);
 
+/* bilder (gemeinfrei, Wikimedia Commons) */
+const IMG=window.IMG||{};
+const ipath=(f,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const ipage=f=>`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g,"_"))}`;
 /* info-fenster */
 const DD=window.DD||{},SD=window.SD||{},dlg=$("dlg");
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -496,6 +512,7 @@ function showA(k,all){
  const d=DD[a.n]||{},q=d.q||a.n.replace(/\s*\(.*\)/,"");
  const list=all?A.slice().sort((x,y)=>x.y-y.y).map(x=>x.k):a.e.f.map(f=>slug(f.n));
  open(`<div class="dh"><small>${esc(a.e.n)} · ${yrs(a.e)}</small><h2 id="dt">${esc(a.n)}</h2><small>${esc(a.l)} · ${esc(a.o)}</small></div>
+ ${IMG[a.n]?`<figure class="dpic"><img src="${ipath(IMG[a.n],1000)}" alt="${esc(a.w)} – ${esc(a.n)}" onerror="this.parentNode.remove()"><figcaption>${esc(a.w)} · Bild: Wikimedia Commons, gemeinfrei · <a href="${ipage(IMG[a.n])}" target="_blank" rel="noopener">Quelle</a></figcaption></figure>`:""}
  <div class="db"><div class="wk">${esc(a.w)}</div><p>${esc(a.t)}</p>
  ${d.x?`<h5>Leben &amp; Bedeutung</h5><p>${esc(d.x)}</p>`:""}
  ${d.ww?`<h5>Weitere Werke</h5><ul>${d.ww.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
