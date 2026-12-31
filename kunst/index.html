@@ -98,7 +98,7 @@ footer{background:var(--wall);color:#e6cfc6;font-size:14px}
 <header class="band">
  <div class="in">
   <h1>Kunstepochen &amp; Künstlerinnen</h1>
-  <p>Von der Renaissance bis heute: Was in der Welt geschah, wie die Kunst darauf antwortete – und welche Frauen sie geprägt haben, oft gegen Akademien, Zünfte und Kunstgeschichtsbücher. Wähle eine Epoche auf dem Zeitstrahl.</p>
+  <p>Von der Renaissance bis heute: Was in der Welt geschah, wie die Kunst darauf antwortete – und welche Frauen sie geprägt haben, oft gegen Akademien, Zünfte und Kunstgeschichtsbücher. Wähle eine Epoche auf dem Zeitstrahl. <a href="../kuenstler/" style="color:#fff">Zum Gegenstück mit Künstlern →</a></p>
   <div class="frame">
    <div class="ticks"><span></span><div id="ticks"></div></div>
    <div id="tl"></div>
@@ -352,6 +352,7 @@ f:[
 o:"Tracey Emin, Rachel Whiteread, Rosemarie Trockel, Isa Genzken, Hito Steyerl, Julie Mehretu, Olafur Eliasson, Ai Weiwei, Kerry James Marshall"}
 ];
 
+const OL="Weitere Namen zum Einordnen:",XL="../kuenstler/",XT="Die Künstler dieser Epoche →",XID=i=>i==="feminismus"?"postmoderne":i;
 const $=i=>document.getElementById(i);
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const A=E.flatMap(e=>e.f.map(f=>({...f,e,k:slug(f.n),y:+(f.l.match(/\d{4}/)||[0])[0]})));
@@ -384,7 +385,7 @@ function epoch(id){
    <h4>${f.n}</h4><div class="meta">${f.l} · ${f.o}</div>
    <div class="wk">${f.w}</div><p>${f.t}</p>
    <label><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}> gelernt</label></article>`}).join("")}</div>
-  <p class="also" style="margin-top:22px"><b>Weitere Namen zum Einordnen:</b> ${e.o}</p>
+  <p class="also" style="margin-top:22px"><b>${OL}</b> ${e.o} <a href="${XL}#${XID(e.id)}">${XT}</a></p>
  </div></div>
  <div class="band"><div class="in pn">
   ${pv?`<a href="#${pv.id}">← ${pv.n}</a>`:"<span></span>"}
