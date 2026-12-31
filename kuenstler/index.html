@@ -580,7 +580,9 @@ $("q").addEventListener("input",listView);
 /* info-fenster */
 const DD=window.DD||{},SD=window.SD||{},dlg=$("dlg");
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const wiki=q=>`https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}&title=Spezial:Suche&go=Artikel`;
+const U=encodeURIComponent,L=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
+const smart=q=>L(`https://smarthistory.org/?s=${U(q)}`,"Smarthistory"),brit=q=>L(`https://www.britannica.com/search?query=${U(q)}`,"Britannica");
+const aware=q=>L(`https://awarewomenartists.com/en/?s=${U(q)}`,"AWARE (Archiv für Künstlerinnen)"),tate=q=>L(`https://www.tate.org.uk/search?q=${U(q)}`,"Tate");
 const gac=q=>`https://artsandculture.google.com/search?q=${encodeURIComponent(q)}`;
 let nav=null;
 function open(html,c,list,i,check){
@@ -600,7 +602,7 @@ function showA(k,all){
  ${d.x?`<h5>Leben &amp; Bedeutung</h5><p>${esc(d.x)}</p>`:""}
  ${d.ww?`<h5>Weitere Werke</h5><ul>${d.ww.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
  ${d.m?`<h5>Wo zu sehen</h5><p>${esc(d.m)}</p>`:""}
- <div class="lk"><a href="${wiki(q)}" target="_blank" rel="noopener">Wikipedia</a><a href="${gac(q)}" target="_blank" rel="noopener">Werke ansehen (Google Arts &amp; Culture)</a></div></div>`,
+ <h5>Mehr lesen &amp; Bilder ansehen</h5><div class="lk">${smart(q)}${brit(q)}${XL==="../kuenstler/"?aware(q):""}${L(gac(q),"Werke ansehen (Google Arts &amp; Culture)")}</div></div>`,
  a.e.c,list,list.indexOf(k),k);
  nav.kind=all?"all":"a";
 }
@@ -610,7 +612,7 @@ function showS(id,i){
  <div class="db">${d.d?`<p>${esc(d.d)}</p>`:""}
  ${d.v?`<h5>Wichtige Namen</h5><p>${esc(d.v)}</p>`:""}
  ${d.w?`<h5>Schlüsselwerke</h5><ul>${d.w.split("; ").map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
- <div class="lk"><a href="${wiki(d.q||n)}" target="_blank" rel="noopener">Wikipedia</a><a href="${gac(n)}" target="_blank" rel="noopener">Bilder ansehen (Google Arts &amp; Culture)</a></div></div>`,
+ <h5>Mehr lesen &amp; Bilder ansehen (englisch)</h5><div class="lk">${tate(d.en||n)}${smart(d.en||n)}${brit(d.en||n)}${L(gac(d.en||n),"Bilder ansehen (Google Arts &amp; Culture)")}</div></div>`,
  e.c,e.s,i,null);
  nav.kind="s";nav.id=id;
 }
