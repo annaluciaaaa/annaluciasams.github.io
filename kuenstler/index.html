@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kunstepochen & Künstler</title>
-<meta name="claude:search" content="Eine Lern-Webapp über die Epochen der Kunstgeschichte von der Renaissance bis heute, mit Fokus auf die wichtigsten Künstler. Man wählt eine Epoche auf einem farbigen Zeitstrahl und liest den geschichtlichen Hintergrund, Merkmale, Unterströmungen und Porträts wichtiger Künstler. Dazu ein durchsuchbares Verzeichnis und ein Quiz. Wirkt wie ein Museumsführer mit weinroter Galeriewand.">
+<meta name="claude:search" content="Eine Lern-Webapp über die Epochen der Kunstgeschichte von der Renaissance bis heute, mit Fokus auf die wichtigsten Künstler. Man wählt eine Epoche auf einem farbigen Zeitstrahl und liest den geschichtlichen Hintergrund, Merkmale, Unterströmungen und Porträts wichtiger Künstler; ein Klick öffnet ein Info-Fenster mit Biografie, Werken, Museen und Links. Dazu ein durchsuchbares Verzeichnis und ein Quiz. Wirkt wie ein Museumsführer mit weinroter Galeriewand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -90,6 +90,33 @@ ul.mk li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:var(--gold)}}
 footer{background:var(--wall);color:#e6cfc6;font-size:14px}
 [hidden]{display:none!important}
+button.sub{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:flex;flex-direction:column;gap:4px;min-height:44px}
+button.sub:hover,button.sub:focus-visible{box-shadow:inset 0 0 0 2px var(--c)}
+.more{font-size:14px;font-weight:600;color:var(--c);margin-top:auto}
+:root[data-theme=dark] .more,:root[data-theme=dark] .ab{filter:brightness(1.6)}
+.art{cursor:pointer}.art:hover{box-shadow:0 0 0 2px var(--c)}
+.art .bot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;flex-wrap:wrap}
+.art .bot label{margin:0}
+.ab{font:600 15px Inter,sans-serif;background:none;border:0;color:var(--c);cursor:pointer;min-height:44px;padding:0 4px}
+.nb{font:inherit;font-weight:600;background:none;border:0;color:inherit;cursor:pointer;padding:0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.nb:hover{text-decoration-color:currentColor}
+dialog{width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;border:0;border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px #0008}
+dialog::backdrop{background:#1a080dcc}
+.dh{background:var(--dc,#5a1726);color:#fff;padding:22px 24px 20px;position:sticky;top:0}
+.dh small{opacity:.85;font-size:14px}
+.dh h2{font-size:clamp(28px,5vw,40px);margin:6px 0 4px}
+.db{padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.db h5{font:600 13px Inter,sans-serif;color:var(--mut);margin:10px 0 0}
+.db p,.db ul{margin:0}.db ul{padding-left:20px}.db li{margin:4px 0}
+.db .wk{border-left:4px solid var(--dc);padding:6px 10px;background:var(--card);border-radius:0 6px 6px 0}
+.lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lk a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:99px;background:var(--card);text-decoration:none;font-weight:500;border:1px solid var(--line)}
+.lk a:hover{border-color:var(--dc)}
+.df{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 24px}
+.df button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.df #dx{background:var(--wall);color:#fff;border-color:var(--wall)}
+.df label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:44px;cursor:pointer}
+.df input{width:20px;height:20px;accent-color:var(--wall)}
 @media(max-width:600px){.ticks,.row{grid-template-columns:minmax(0,8.5em) 1fr}.row .nm{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.bar i,.row .tr{transition:all .2s}}
 </style>
@@ -127,8 +154,11 @@ footer{background:var(--wall);color:#e6cfc6;font-size:14px}
   <button class="btn" id="next">Nächste Frage</button>
  </div></section>
 </main>
+<dialog id="dlg" aria-labelledby="dt"><div id="dc"></div><div class="df"><span><button type="button" id="dp">← Zurück</button> <button type="button" id="dn">Weiter →</button></span><span id="dg"></span><button type="button" id="dx">Schließen</button></div></dialog>
 <footer class="band"><div class="in">Kurztexte zum Lernen und Einordnen – Epochengrenzen sind fließend und Jahreszahlen Richtwerte. Ein Häkchen bei „gelernt“ wird nur in diesem Browser gespeichert.</div></footer>
 
+<script src="stroemungen.js"></script>
+<script src="details-maenner.js"></script>
 <script>
 {
 const E=[
@@ -514,12 +544,12 @@ function epoch(id){
   <div><h3>Woran man sie erkennt</h3><ul class="mk">${e.mk.map(m=>`<li>${m}</li>`).join("")}</ul></div>
  </div></div>
  <div class="band" style="padding-top:0"><div class="in"><h3>Strömungen &amp; Unterströmungen</h3>
-  <div class="subs">${e.s.map(([a,b])=>`<div class="sub"><b>${a}</b><span>${b}</span></div>`).join("")}</div></div></div>
+  <div class="subs">${e.s.map(([a,b],i)=>`<button type="button" class="sub" data-s="${i}"><b>${a}</b><span>${b}</span><span class="more">Mehr erfahren →</span></button>`).join("")}</div></div></div>
  <div class="band" style="background:var(--card)"><div class="in"><h3>Wichtige Künstler</h3>
   <div class="arts">${e.f.map(f=>{const k=slug(f.n);return `<article class="art" id="a-${k}" style="background:var(--bg)">
    <h4>${f.n}</h4><div class="meta">${f.l} · ${f.o}</div>
    <div class="wk">${f.w}</div><p>${f.t}</p>
-   <label><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}> gelernt</label></article>`}).join("")}</div>
+   <div class="bot"><label><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}> gelernt</label><button type="button" class="ab" data-a="${k}">Mehr erfahren →</button></div></article>`}).join("")}</div>
   <p class="also" style="margin-top:22px"><b>${OL}</b> ${e.o} <a href="${XL}#${XID(e.id)}">${XT}</a></p>
  </div></div>
  <div class="band"><div class="in pn">
@@ -528,19 +558,68 @@ function epoch(id){
  </div></div>`;
  document.querySelectorAll(".row").forEach(r=>r.classList.toggle("on",r.id==="r-"+id));
 }
-$("v-ep").addEventListener("change",ev=>{const k=ev.target.dataset.k;if(!k)return;ev.target.checked?done[k]=1:delete done[k];save();list()});
+$("v-ep").addEventListener("click",ev=>{
+ if(ev.target.closest("label"))return;
+ const s=ev.target.closest("[data-s]");if(s){showS(cur,+s.dataset.s);return}
+ const c=ev.target.closest(".art");if(c)showA(c.id.slice(2));
+});
+$("v-ep").addEventListener("change",ev=>{const k=ev.target.dataset.k;if(!k)return;ev.target.checked?done[k]=1:delete done[k];save();listView()});
 
-function list(){
+function listView(){
  const q=$("q").value.trim().toLowerCase();
  const r=A.filter(a=>!q||[a.n,a.w,a.o,a.e.n,a.l].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.y-b.y);
- $("list").innerHTML=r.map(a=>`<div class="li"><span class="y">${a.y||""}</span><div><b>${a.n}</b> <small>${a.l} · ${a.w}</small></div><a class="tag" style="background:${a.e.c}" href="#${a.e.id}" data-go="${a.k}">${done[a.k]?"✓ ":""}${a.e.n}</a></div>`).join("")||"<p>Keine Treffer.</p>";
+ $("list").innerHTML=r.map(a=>`<div class="li"><span class="y">${a.y||""}</span><div><button type="button" class="nb" data-a="${a.k}">${a.n}</button> <small>${a.l} · ${a.w}</small></div><a class="tag" style="background:${a.e.c}" href="#${a.e.id}" data-go="${a.k}">${done[a.k]?"✓ ":""}${a.e.n}</a></div>`).join("")||"<p>Keine Treffer.</p>";
  const n=Object.keys(done).filter(k=>A.some(a=>a.k===k)).length;
  $("pt").textContent=`${n} von ${A.length} gelernt`;
  $("pb").style.width=n/A.length*100+"%";
 }
 let go=null;
-$("list").addEventListener("click",ev=>{const a=ev.target.closest("[data-go]");if(a)go=a.dataset.go});
-$("q").addEventListener("input",list);
+$("list").addEventListener("click",ev=>{const b=ev.target.closest(".nb");if(b){showA(b.dataset.a,true);return}const a=ev.target.closest("[data-go]");if(a)go=a.dataset.go});
+$("q").addEventListener("input",listView);
+
+/* info-fenster */
+const DD=window.DD||{},SD=window.SD||{},dlg=$("dlg");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const wiki=q=>`https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}&title=Spezial:Suche&go=Artikel`;
+const gac=q=>`https://artsandculture.google.com/search?q=${encodeURIComponent(q)}`;
+let nav=null;
+function open(html,c,list,i,check){
+ dlg.style.setProperty("--dc",c);$("dc").innerHTML=html;
+ nav={list,i};$("dp").disabled=i<=0;$("dn").disabled=i>=list.length-1;
+ $("dg").innerHTML=check?`<label><input type="checkbox" id="dk" ${done[check]?"checked":""}> gelernt</label>`:"";
+ if(check)$("dk").onchange=ev=>{ev.target.checked?done[check]=1:delete done[check];save();const x=document.querySelector(`[data-k="${check}"]`);if(x)x.checked=ev.target.checked;if(!$("v-ku").hidden)listView()};
+ dlg.scrollTop=0;$("dc").scrollTop=0;
+ if(!dlg.open){try{dlg.showModal()}catch(_){dlg.setAttribute("open","")}}
+}
+function showA(k,all){
+ const a=A.find(x=>x.k===k);if(!a)return;
+ const d=DD[a.n]||{},q=d.q||a.n.replace(/\s*\(.*\)/,"");
+ const list=all?A.slice().sort((x,y)=>x.y-y.y).map(x=>x.k):a.e.f.map(f=>slug(f.n));
+ open(`<div class="dh"><small>${esc(a.e.n)} · ${yrs(a.e)}</small><h2 id="dt">${esc(a.n)}</h2><small>${esc(a.l)} · ${esc(a.o)}</small></div>
+ <div class="db"><div class="wk">${esc(a.w)}</div><p>${esc(a.t)}</p>
+ ${d.x?`<h5>Leben &amp; Bedeutung</h5><p>${esc(d.x)}</p>`:""}
+ ${d.ww?`<h5>Weitere Werke</h5><ul>${d.ww.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
+ ${d.m?`<h5>Wo zu sehen</h5><p>${esc(d.m)}</p>`:""}
+ <div class="lk"><a href="${wiki(q)}" target="_blank" rel="noopener">Wikipedia</a><a href="${gac(q)}" target="_blank" rel="noopener">Werke ansehen (Google Arts &amp; Culture)</a></div></div>`,
+ a.e.c,list,list.indexOf(k),k);
+ nav.kind=all?"all":"a";
+}
+function showS(id,i){
+ const e=E.find(x=>x.id===id),[n,b]=e.s[i],d=SD[n]||{};
+ open(`<div class="dh"><small>Strömung · ${esc(e.n)}</small><h2 id="dt">${esc(n)}</h2><small>${esc(b)}</small></div>
+ <div class="db">${d.d?`<p>${esc(d.d)}</p>`:""}
+ ${d.v?`<h5>Wichtige Namen</h5><p>${esc(d.v)}</p>`:""}
+ ${d.w?`<h5>Schlüsselwerke</h5><ul>${d.w.split("; ").map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
+ <div class="lk"><a href="${wiki(d.q||n)}" target="_blank" rel="noopener">Wikipedia</a><a href="${gac(n)}" target="_blank" rel="noopener">Bilder ansehen (Google Arts &amp; Culture)</a></div></div>`,
+ e.c,e.s,i,null);
+ nav.kind="s";nav.id=id;
+}
+function step(dx){if(!nav)return;const j=nav.i+dx;if(j<0||j>=nav.list.length)return;
+ if(nav.kind==="s")showS(nav.id,j);else showA(nav.list[j],nav.kind==="all")}
+$("dp").addEventListener("click",()=>step(-1));$("dn").addEventListener("click",()=>step(1));
+$("dx").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",ev=>{if(ev.target===dlg)dlg.close()});
+dlg.addEventListener("keydown",ev=>{if(ev.key==="ArrowLeft")step(-1);if(ev.key==="ArrowRight")step(1)});
 
 /* quiz */
 let sc=0,n=0,ans=false;
@@ -569,12 +648,13 @@ $("fb").addEventListener("click",ev=>{const a=ev.target.closest("[data-go]");if(
 $("next").addEventListener("click",ask);
 
 function route(){
+ if(dlg.open)dlg.close();
  const h=location.hash.slice(1);
  const v=h==="kuenstler"?"ku":h==="quiz"?"qz":"ep";
  if(v==="ep")epoch(E.some(e=>e.id===h)?h:cur);
  for(const x of["ep","ku","qz"]){$("v-"+x).hidden=x!==v;$("t-"+x).classList.toggle("on",x===v)}
  $("t-ep").href="#"+cur;
- if(v==="ku")list();
+ if(v==="ku")listView();
  if(v==="qz"&&!$("qq").textContent)ask();
  if(go&&v==="ep"){const el=$("a-"+go);go=null;if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
  else if(h&&v==="ep")document.querySelector("nav").scrollIntoView();
