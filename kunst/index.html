@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kunstepochen & Künstlerinnen</title>
-<meta name="claude:search" content="Eine Lern-Webapp über die Epochen der Kunstgeschichte von der Renaissance bis heute, mit Fokus auf Künstlerinnen. Man wählt eine Epoche auf einem farbigen Zeitstrahl und liest den geschichtlichen Hintergrund, Merkmale, Unterströmungen und Porträts wichtiger Künstlerinnen. Ein Klick auf eine Künstlerin oder Strömung öffnet ein Info-Fenster mit Biografie, weiteren Werken, Museen und Links zu Smarthistory, Britannica, AWARE und Google Arts & Culture. Dazu ein durchsuchbares Verzeichnis aller Künstlerinnen und ein Quiz zum Lernen. Wirkt wie ein Museumsführer mit weinroter Galeriewand.">
+<meta name="claude:search" content="Eine Lern-Webapp über die Epochen der Kunstgeschichte von der Renaissance bis heute, mit Fokus auf Künstlerinnen. Man wählt eine Epoche auf einem farbigen Zeitstrahl und liest den geschichtlichen Hintergrund, Merkmale, Unterströmungen und Porträts wichtiger Künstlerinnen. Ein Klick auf eine Künstlerin oder Strömung öffnet ein Info-Fenster mit Biografie, weiteren Werken, Museen und Links zu Smarthistory, Britannica, AWARE und Google Arts & Culture. Dazu ein durchsuchbares Verzeichnis aller Künstlerinnen, ein Quiz und ausführliche Vertiefungen zu Pop Art und feministischer Kunst mit Zeitstrahl, Schlüsselwerken und Begriffen. Wirkt wie ein Museumsführer mit weinroter Galeriewand.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -90,6 +90,35 @@ ul.mk li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:var(--gold)}}
 footer{background:var(--wall);color:#e6cfc6;font-size:14px}
 [hidden]{display:none!important}
+.vband{background:var(--c);color:#fff}
+.vband a{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;text-decoration:none;color:#fff}
+.vband b{font:400 clamp(24px,3.5vw,34px)/1.1 "DM Serif Display",Georgia,serif}
+.vband span{border:2px solid #fff;border-radius:99px;padding:10px 20px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.vh{background-color:var(--vc);color:#fff;background-image:radial-gradient(#fff3 22%,transparent 24%);background-size:18px 18px}
+.vh.fem{background-image:repeating-linear-gradient(135deg,#ffffff12 0 14px,transparent 14px 28px)}
+.vh h2{font-size:clamp(36px,6vw,58px)}
+.vh p{max-width:62ch;font-size:18px;margin:12px 0 0}
+.vh .yrs a{color:#fff}
+.vcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.vcard{display:block;text-decoration:none;color:#fff;border-radius:14px;padding:28px;min-height:220px}
+.vcard h3{font-size:34px;color:#fff}
+.vcard p{margin:0 0 16px}
+.vcard span{font-weight:600}
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tl b{font:400 24px/1.1 "DM Serif Display",Georgia,serif;color:var(--vc)}
+:root[data-theme=dark] .tl b{filter:brightness(1.6)}
+@media(max-width:560px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.wks{display:grid;gap:18px}
+.wkc{background:var(--card);border-radius:12px;padding:20px 22px;border-top:6px solid var(--vc)}
+.wkc h4{font:400 26px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
+.wkc .meta{color:var(--mut);font-size:15px;margin-bottom:10px}
+.wkc p{margin:0 0 10px;max-width:72ch}
+.wkc .why{font-weight:500}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.pl div{background:var(--card);border-radius:10px;padding:14px 16px}
+.pl small{color:var(--mut);display:block;margin-bottom:4px}
+.vq{max-width:760px}
 button.sub{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;width:100%;display:flex;flex-direction:column;gap:4px;min-height:44px}
 button.sub:hover,button.sub:focus-visible{box-shadow:inset 0 0 0 2px var(--c)}
 .more{font-size:14px;font-weight:600;color:var(--c);margin-top:auto}
@@ -135,6 +164,7 @@ dialog::backdrop{background:#1a080dcc}
 <nav><div class="in">
  <a href="#" id="t-ep">Epoche</a>
  <a href="#kuenstlerinnen" id="t-ku">Alle Künstlerinnen</a>
+ <a href="#vertiefung" id="t-vt">Vertiefung</a>
  <a href="#quiz" id="t-qz">Quiz</a>
 </div></nav>
 <main>
@@ -145,6 +175,7 @@ dialog::backdrop{background:#1a080dcc}
   <div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
   <div class="list" id="list"></div>
  </div></section>
+ <section id="v-vt" hidden></section>
  <section id="v-qz" class="band" hidden><div class="in quiz">
   <h3>Teste dich</h3>
   <div class="prog"><span>Punkte</span><span class="score" id="sc">0</span><span id="sct"></span></div>
@@ -158,6 +189,7 @@ dialog::backdrop{background:#1a080dcc}
 <footer class="band"><div class="in">Kurztexte zum Lernen und Einordnen – Epochengrenzen sind fließend und Jahreszahlen Richtwerte. Ein Häkchen bei „gelernt“ wird nur in diesem Browser gespeichert.</div></footer>
 
 <script src="stroemungen.js"></script>
+<script src="vertiefung.js"></script>
 <script src="details-frauen.js"></script>
 <script>
 {
@@ -404,6 +436,7 @@ function epoch(id){
  document.documentElement.style.setProperty("--c",e.c);
  $("v-ep").innerHTML=`
  <div class="hero band"><div class="in"><div class="yrs">${yrs(e)}</div><h2>${e.n}</h2><p>${e.k}</p></div></div>
+ ${VT[e.id]?`<div class="band vband" style="padding-block:18px;background:color-mix(in srgb,${e.c} 80%,#000)"><div class="in"><a href="#vertiefung-${e.id}"><b>Vertiefung: ${VT[e.id].n}</b><span>Zeitstrahl, Schlüsselwerke, Begriffe, Quiz →</span></a></div></div>`:""}
  <div class="band"><div class="in grid2">
   <div class="ctx"><h3>Geschichtlicher Hintergrund</h3>${e.ctx.map(p=>`<p>${p}</p>`).join("")}</div>
   <div><h3>Woran man sie erkennt</h3><ul class="mk">${e.mk.map(m=>`<li>${m}</li>`).join("")}</ul></div>
@@ -488,6 +521,49 @@ $("dx").addEventListener("click",()=>dlg.close());
 dlg.addEventListener("click",ev=>{if(ev.target===dlg)dlg.close()});
 dlg.addEventListener("keydown",ev=>{if(ev.key==="ArrowLeft")step(-1);if(ev.key==="ArrowRight")step(1)});
 
+/* vertiefung */
+const VT=window.VT||{};
+const pv=(a,b)=>`<h3>${a}</h3>${b}`;
+const pair=l=>`<div class="pl">${l.map(([a,b,c])=>`<div><b>${esc(a)}</b>${c?`<small>${esc(b)}</small>${esc(c)}`:`<br>${esc(b)}`}</div>`).join("")}</div>`;
+let vq={};
+function vtHub(){
+ $("v-vt").innerHTML=`<div class="band"><div class="in"><h3>Vertiefungen</h3><p style="max-width:62ch">Zwei Kapitel ganz genau: mit Zeitstrahl, Themen, Techniken, Schlüsselwerken, weiteren Namen, Begriffen und eigenem Quiz.</p>
+ <div class="vcards">${Object.values(VT).map(v=>`<a class="vcard vh ${v.id==="feminismus"?"fem":""}" style="--vc:${v.c}" href="#vertiefung-${v.id}"><h3>${v.n}</h3><p>${esc(v.k)}</p><span>Öffnen →</span></a>`).join("")}</div></div></div>`;
+}
+function vtPage(id){
+ const v=VT[id],e=E.find(x=>x.id===v.ep),A2=v.wk;
+ const own=n=>{const a=A.find(x=>x.n===n);return a?`<button type="button" class="nb" data-a="${a.k}">${esc(n)}</button>`:esc(n)};
+ $("v-vt").innerHTML=`<div class="vh band ${id==="feminismus"?"fem":""}" style="--vc:${v.c}"><div class="in"><div class="yrs"><a href="#vertiefung">Vertiefungen</a>${e?` · <a href="#${e.id}">Epoche: ${esc(e.n)}</a>`:""}</div><h2>${v.n}</h2><p>${esc(v.k)}</p></div></div>
+ <div class="band" style="--vc:${v.c}"><div class="in grid2"><div class="ctx">${pv("Worum es geht",v.intro.map(p=>`<p>${esc(p)}</p>`).join(""))}</div>
+  <div>${pv("Zeitstrahl",`<ol class="tl">${v.tl.map(([y,t])=>`<li><b>${y}</b><span>${esc(t)}</span></li>`).join("")}</ol>`)}</div></div></div>
+ <div class="band" style="padding-top:0;--vc:${v.c}"><div class="in">${pv("Themen",pair(v.the))}</div></div>
+ <div class="band" style="--vc:${v.c}"><div class="in">${pv(id==="pop"?"Techniken":"Methoden &amp; Medien",pair(v.tech))}</div></div>
+ <div class="band" style="padding-top:0;--vc:${v.c}"><div class="in">${pv("Schlüsselwerke genau erklärt",`<div class="wks">${A2.map(w=>`<article class="wkc"><h4>${esc(w.t)}</h4><div class="meta">${own(w.a)} · ${esc(w.y)} · ${esc(w.o)}</div><p><b>Was man sieht:</b> ${esc(w.d)}</p><p class="why"><b>Warum es wichtig ist:</b> ${esc(w.w)}</p><div class="lk">${L(gac(w.t),"Bild ansehen (Google Arts &amp; Culture)")}</div></article>`).join("")}</div>`)}</div></div>
+ <div class="band" style="background:var(--card);--vc:${v.c}"><div class="in">${pv(id==="pop"?"Mehr Künstlerinnen der Pop Art":"Mehr Namen der feministischen Kunst",`<div class="pl">${v.more.map(([a,b,c])=>`<div style="background:var(--bg)">${own(a)}<small>${esc(b)}</small>${esc(c)}</div>`).join("")}</div>`)}</div></div>
+ ${v.ch?`<div class="band" style="--vc:${v.c}"><div class="in">${pv(esc(v.ch.h),`<p style="max-width:68ch">${esc(v.ch.p)}</p><div class="pl">${v.ch.list.map(([a,b,c])=>`<div>${own(a)}<small>${esc(b)}</small>${esc(c)}</div>`).join("")}</div>`)}</div></div>`:""}
+ <div class="band" style="${v.ch?"background:var(--card);":""}--vc:${v.c}"><div class="in">${pv("Begriffe",`<div class="pl">${v.gl.map(([a,b])=>`<div style="${v.ch?"background:var(--bg)":""}"><b>${esc(a)}</b><br>${esc(b)}</div>`).join("")}</div>`)}</div></div>
+ <div class="band" style="--vc:${v.c}"><div class="in vq"><h3>Quiz zur Vertiefung</h3><div class="prog"><span>Punkte</span><span class="score" id="vsc">0</span><span id="vsct"></span></div><div class="qq" id="vqq"></div><div class="opts" id="vopts"></div><div class="fb" id="vfb"></div><button class="btn" id="vnext" type="button">Nächste Frage</button></div></div>`;
+ vq={id,sc:0,n:0,ans:false};vAsk();
+}
+function vAsk(){
+ const v=VT[vq.id];vq.ans=false;$("vfb").textContent="";
+ const r=Math.random();let q,ok,pool;
+ if(r<.35){const w=pick(v.wk);q=`Wer schuf „${w.t}“?`;ok=w.a;pool=v.wk.map(x=>x.a)}
+ else if(r<.7){const t=pick(v.tl.filter(x=>/^\d{4}$/.test(x[0])));q=`In welchem Jahr? „${t[1]}“`;ok=t[0];pool=v.tl.map(x=>x[0]).filter(x=>/^\d{4}$/.test(x))}
+ else{const g=pick(v.gl);q=`Welcher Begriff passt? „${g[1]}“`;ok=g[0];pool=v.gl.map(x=>x[0])}
+ const opts=shuf([ok,...shuf([...new Set(pool)].filter(x=>x!==ok)).slice(0,3)]);
+ $("vqq").textContent=q;$("vopts").innerHTML=opts.map(o=>`<button type="button">${esc(o)}</button>`).join("");$("vopts").dataset.ok=ok;
+}
+$("v-vt").addEventListener("click",ev=>{
+ const n=ev.target.closest(".nb");if(n){showA(n.dataset.a,true);return}
+ if(ev.target.id==="vnext"){vAsk();return}
+ const b=ev.target.closest("#vopts button");if(!b||vq.ans)return;vq.ans=true;vq.n++;
+ const ok=$("vopts").dataset.ok,right=b.textContent===ok;if(right)vq.sc++;
+ [...$("vopts").children].forEach(x=>{x.disabled=true;if(x.textContent===ok)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+ $("vfb").innerHTML=right?"Richtig!":"Nicht ganz – richtig ist <b>"+esc(ok)+"</b>.";
+ $("vsc").textContent=vq.sc;$("vsct").textContent="von "+vq.n;
+});
+
 /* quiz */
 let sc=0,n=0,ans=false;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -517,14 +593,15 @@ $("next").addEventListener("click",ask);
 function route(){
  if(dlg.open)dlg.close();
  const h=location.hash.slice(1);
- const v=h==="kuenstlerinnen"?"ku":h==="quiz"?"qz":"ep";
+ const v=h==="kuenstlerinnen"?"ku":h==="quiz"?"qz":/^vertiefung(-|$)/.test(h)?"vt":"ep";
  if(v==="ep")epoch(E.some(e=>e.id===h)?h:cur);
- for(const x of["ep","ku","qz"]){$("v-"+x).hidden=x!==v;$("t-"+x).classList.toggle("on",x===v)}
+ if(v==="vt"){const id=h.slice(11);VT[id]?vtPage(id):vtHub()}
+ for(const x of["ep","ku","vt","qz"]){$("v-"+x).hidden=x!==v;$("t-"+x).classList.toggle("on",x===v)}
  $("t-ep").href="#"+cur;
  if(v==="ku")listView();
  if(v==="qz"&&!$("qq").textContent)ask();
  if(go&&v==="ep"){const el=$("a-"+go);go=null;if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
- else if(h&&v==="ep")document.querySelector("nav").scrollIntoView();
+ else if(h&&(v==="ep"||v==="vt"))document.querySelector("nav").scrollIntoView();
 }
 addEventListener("hashchange",route);
 
