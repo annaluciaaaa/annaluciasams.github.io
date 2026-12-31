@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kunstepochen & Künstlerinnen</title>
+<meta name="claude:search" content="Eine Lern-Webapp über die Epochen der Kunstgeschichte von der Renaissance bis heute, mit Fokus auf Künstlerinnen. Man wählt eine Epoche auf einem farbigen Zeitstrahl und liest den geschichtlichen Hintergrund, Merkmale, Unterströmungen und Porträts wichtiger Künstlerinnen. Dazu ein durchsuchbares Verzeichnis aller Künstlerinnen und ein Quiz zum Lernen. Wirkt wie ein Museumsführer mit weinroter Galeriewand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110f);--ink:light-dark(#1d1515,#f2ebe5);--mut:light-dark(#6b5d5a,#b3a49e);--line:light-dark(#eadfdb,#33282a);--card:light-dark(#faf6f4,#211a18);--wall:#5a1726;--wall2:#7a2336;--gold:#d7a943;--c:#5a1726}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--wall);color:#f7ece6;background-image:radial-gradient(ellipse at 20% 0%,#7a2336 0,transparent 60%)}
+header h1{font-size:clamp(34px,5vw,52px)}
+header p{max-width:62ch;color:#e6cfc6;margin:10px 0 22px}
+.frame{background:#2a0b12;border:10px solid var(--gold);border-image:linear-gradient(135deg,#f0cf7a,#9c7426,#e8c262,#8a6420) 1;box-shadow:0 18px 40px #0007,inset 0 0 0 1px #0006;padding:clamp(12px,2vw,22px)}
+.ticks{display:grid;grid-template-columns:minmax(0,13em) 1fr;gap:10px;font-size:13px;color:#cfb3a9}
+.ticks div{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.row{display:grid;grid-template-columns:minmax(0,13em) 1fr;gap:10px;align-items:center;text-decoration:none;padding:3px 0;border-radius:6px}
+.row .nm{font-size:14px;color:#f3e3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.row .tr{position:relative;height:22px;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 10%)}
+.row i{position:absolute;top:2px;bottom:2px;border-radius:4px;box-shadow:inset 0 -6px 0 #0002,inset 0 1px 0 #fff5}
+.row:hover .nm,.row.on .nm{color:#fff;font-weight:600}
+.row.on .tr{outline:2px solid var(--gold);outline-offset:1px;border-radius:4px}
+.row:focus-visible{outline:2px solid var(--gold)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;flex-wrap:wrap;padding:8px max(5vw,16px)}
+nav a{padding:10px 16px;border-radius:99px;text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--wall);color:#fff}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:var(--c);color:#fff}
+.hero h2{font-size:clamp(32px,5vw,50px)}
+.hero .yrs{font-size:15px;opacity:.85;margin-bottom:8px}
+.hero p{max-width:65ch;font-size:17px;margin:12px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+h3{font-size:28px;margin:0 0 14px}
+.ctx p{margin:0 0 12px;max-width:68ch}
+ul.mk{list-style:none;padding:0;margin:0}
+ul.mk li{padding:10px 0 10px 22px;border-bottom:1px solid var(--line);position:relative}
+ul.mk li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.sub{background:var(--card);border-radius:10px;padding:14px 16px}
+.sub b{display:block;margin-bottom:4px}
+.sub span{color:var(--mut);font-size:15px}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.art{background:var(--card);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:80px}
+.art.flash{box-shadow:0 0 0 3px var(--gold)}
+.art h4{font:400 26px/1.1 "DM Serif Display",Georgia,serif;margin:0}
+.art .meta{color:var(--mut);font-size:14px}
+.art .wk{border-left:4px solid var(--c);padding:6px 10px;background:var(--bg);border-radius:0 6px 6px 0;font-size:15px}
+.art p{margin:0}
+.art label{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);cursor:pointer;min-height:44px}
+.art input{width:20px;height:20px;accent-color:var(--wall)}
+.also{color:var(--mut)}
+.pn{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pn a{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:99px;border:1px solid var(--line);text-decoration:none;font-weight:500}
+.pn a:hover{border-color:var(--c)}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;color:#fff;text-decoration:none}
+#q{width:100%;max-width:480px;font:16px Inter,sans-serif;padding:12px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.list{display:grid;gap:0;margin-top:18px}
+.li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.li .y{color:var(--mut);font-variant-numeric:tabular-nums}
+.li b{font-weight:600}
+.li small{display:block;color:var(--mut);font-size:14px}
+@media(max-width:560px){.li{grid-template-columns:minmax(0,1fr)}.li .y{display:none}}
+.prog{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:15px;margin-top:10px}
+.bar{flex:1;max-width:300px;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.quiz{max-width:720px}
+.quiz .qq{font:400 clamp(26px,4vw,36px)/1.15 "DM Serif Display",Georgia,serif;margin:8px 0 20px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.opts button{font:500 16px Inter,sans-serif;text-align:left;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:52px}
+.opts button:hover:not(:disabled){border-color:var(--wall)}
+.opts button.ok{background:#2f7d4f;color:#fff;border-color:#2f7d4f}
+.opts button.no{background:#b3261e;color:#fff;border-color:#b3261e}
+.fb{margin-top:16px;min-height:3em}
+.btn{font:600 16px Inter,sans-serif;background:var(--wall);color:#fff;border:0;border-radius:99px;padding:12px 22px;cursor:pointer;min-height:44px}
+.score{font:400 44px/1 "DM Serif Display",Georgia,serif;color:var(--wall2)}
+:root[data-theme=dark] .score{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:var(--gold)}}
+footer{background:var(--wall);color:#e6cfc6;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){.ticks,.row{grid-template-columns:minmax(0,8.5em) 1fr}.row .nm{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.bar i,.row .tr{transition:all .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>Kunstepochen &amp; Künstlerinnen</h1>
+  <p>Von der Renaissance bis heute: Was in der Welt geschah, wie die Kunst darauf antwortete – und welche Frauen sie geprägt haben, oft gegen Akademien, Zünfte und Kunstgeschichtsbücher. Wähle eine Epoche auf dem Zeitstrahl.</p>
+  <div class="frame">
+   <div class="ticks"><span></span><div id="ticks"></div></div>
+   <div id="tl"></div>
+  </div>
+ </div>
+</header>
+<nav><div class="in">
+ <a href="#" id="t-ep">Epoche</a>
+ <a href="#kuenstlerinnen" id="t-ku">Alle Künstlerinnen</a>
+ <a href="#quiz" id="t-qz">Quiz</a>
+</div></nav>
+<main>
+ <section id="v-ep"></section>
+ <section id="v-ku" class="band" hidden><div class="in">
+  <h3>Alle Künstlerinnen</h3>
+  <input id="q" type="search" placeholder="Suchen: Name, Werk, Land, Epoche …" aria-label="Künstlerinnen suchen">
+  <div class="prog"><span id="pt"></span><div class="bar"><i id="pb"></i></div></div>
+  <div class="list" id="list"></div>
+ </div></section>
+ <section id="v-qz" class="band" hidden><div class="in quiz">
+  <h3>Teste dich</h3>
+  <div class="prog"><span>Punkte</span><span class="score" id="sc">0</span><span id="sct"></span></div>
+  <div class="qq" id="qq"></div>
+  <div class="opts" id="opts"></div>
+  <div class="fb" id="fb"></div>
+  <button class="btn" id="next">Nächste Frage</button>
+ </div></section>
+</main>
+<footer class="band"><div class="in">Kurztexte zum Lernen und Einordnen – Epochengrenzen sind fließend und Jahreszahlen Richtwerte. Ein Häkchen bei „gelernt“ wird nur in diesem Browser gespeichert.</div></footer>
+
+<script>
+{
+const E=[
+{id:"renaissance",n:"Renaissance & Manierismus",a:1400,b:1600,c:"#a5642b",
+k:"„Wiedergeburt“ der Antike: Der Mensch rückt ins Zentrum, die Malerei wird zur Wissenschaft von Perspektive und Proportion.",
+ctx:["Von Florenz aus breitet sich ab etwa 1400 ein neues Denken aus: Der Humanismus entdeckt antike Texte und Skulpturen wieder, reiche Familien wie die Medici und die Päpste werden zu großen Auftraggebern. Der Buchdruck (Gutenberg, um 1450) verbreitet Wissen, die Entdeckungsreisen erweitern das Weltbild, und ab 1517 spaltet die Reformation Europa.",
+"Für Frauen war der Weg in die Kunst fast verschlossen: Ausbildung lief über Werkstätten und Zünfte, das Studium des nackten Körpers – Grundlage der Historienmalerei – war ihnen verboten. Die wenigen bekannten Malerinnen waren Töchter von Malern, Adlige mit privatem Unterricht oder Nonnen in Klosterwerkstätten. Viele spezialisierten sich deshalb auf das Porträt."],
+mk:["Zentralperspektive und Fluchtpunkt","Anatomie- und Proportionsstudien","Antike Themen neben christlichen","Porträt und Selbstporträt als eigene Gattungen","Ölmalerei (aus den Niederlanden) mit feinsten Lasuren"],
+s:[["Frührenaissance","ca. 1420–1500, Florenz: Brunelleschi, Masaccio, Botticelli"],["Hochrenaissance","ca. 1500–1520: Harmonie und Ideal – Leonardo, Michelangelo, Raffael"],["Nördliche Renaissance","Niederlande & Deutschland: Detailrealismus, Dürer, van Eyck"],["Manierismus","ca. 1520–1600: gelängte Figuren, kühle Farben, künstliche Posen"]],
+f:[
+{n:"Sofonisba Anguissola",l:"um 1532–1625",o:"Cremona · Madrid · Palermo",w:"„Die Schachpartie“ (1555)",t:"Adlige Tochter, vom Vater gezielt ausgebildet und von Michelangelo ermutigt. Ab 1559 Hofdame und Porträtistin am spanischen Hof Philipps II. Ihre lebendigen, privaten Familienszenen waren neu. Anthonis van Dyck besuchte und zeichnete sie, als sie über 90 war."},
+{n:"Lavinia Fontana",l:"1552–1614",o:"Bologna · Rom",w:"„Selbstbildnis am Spinett“ (1577)",t:"Gilt als erste Frau, die als Berufsmalerin große öffentliche Altarbilder und Aktfiguren malte. Sie ernährte ihre Familie, ihr Mann arbeitete als ihr Assistent. Später gefragte Porträtistin in Rom."},
+{n:"Catharina van Hemessen",l:"1528–nach 1565",o:"Antwerpen",w:"„Selbstbildnis an der Staffelei“ (1548)",t:"Ihr Selbstbildnis gilt als das früheste erhaltene Selbstporträt einer Künstlerin oder eines Künstlers beim Malen an der Staffelei – ein selbstbewusstes Statement: Ich bin Malerin."},
+{n:"Plautilla Nelli",l:"1524–1588",o:"Florenz",w:"„Letztes Abendmahl“ (um 1568)",t:"Nonne und Leiterin einer Malwerkstatt im Kloster Santa Caterina. Ihr fast sieben Meter langes Abendmahl ist das einzige bekannte dieses Themas von einer Frau aus der Renaissance; es wurde 2019 restauriert und ist in Santa Maria Novella zu sehen."}],
+o:"Leonardo da Vinci, Michelangelo, Raffael, Botticelli, Tizian, Albrecht Dürer, Jan van Eyck"},
+
+{id:"barock",n:"Barock",a:1600,b:1720,c:"#6b2a1a",
+k:"Drama, Licht und Dunkel: Kunst soll überwältigen – im Dienst von Kirche, Königen und erstmals eines bürgerlichen Kunstmarkts.",
+ctx:["Die katholische Kirche antwortet mit der Gegenreformation (Konzil von Trient, 1545–63) auf den Protestantismus und verlangt Bilder, die Gläubige emotional packen. Fürsten wie Ludwig XIV. inszenieren absolute Macht. Der Dreißigjährige Krieg (1618–48) verwüstet Mitteleuropa, gleichzeitig beginnt die wissenschaftliche Revolution (Galilei, Newton).",
+"In den protestantischen Niederlanden entsteht im „Goldenen Zeitalter“ ein freier Markt: Bürger kaufen Stillleben, Landschaften und Alltagsszenen für ihre Wohnungen. Gerade in diesen Gattungen – die kein Aktstudium brauchten – konnten Frauen eigene Werkstätten führen und Gilden beitreten."],
+mk:["Starke Hell-Dunkel-Kontraste (Chiaroscuro, Tenebrismus)","Bewegung, Diagonalen, dramatischer Höhepunkt einer Geschichte","Illusion: Deckenmalerei, die den Himmel öffnet","Vanitas: Stillleben als Mahnung an die Vergänglichkeit","Präzise Stofflichkeit von Blumen, Glas, Metall"],
+s:[["Caravaggismus","Realistische Figuren im harten Licht, nach Caravaggio"],["Flämischer Barock","Üppig, farbig, bewegt – Rubens und seine Werkstatt"],["Niederländisches Goldenes Zeitalter","Genre, Porträt, Landschaft, Stillleben für Bürger"],["Klassizistischer Barock","Geordnet und streng – Poussin, Claude Lorrain"]],
+f:[
+{n:"Artemisia Gentileschi",l:"1593–um 1654",o:"Rom · Florenz · Neapel · London",w:"„Judith enthauptet Holofernes“ (um 1620)",t:"Tochter des Malers Orazio Gentileschi. Nach ihrer Vergewaltigung durch den Maler Agostino Tassi und einem öffentlichen Prozess (1612), in dem sie unter Folter aussagen musste, ging sie nach Florenz. 1616 wurde sie als erste Frau in die Accademia delle Arti del Disegno aufgenommen. Sie malte starke, handelnde Frauen aus Bibel und Mythos."},
+{n:"Judith Leyster",l:"1609–1660",o:"Haarlem",w:"„Selbstbildnis“ (um 1630)",t:"1633 Mitglied der Haarlemer Lukasgilde, mit eigener Werkstatt und Schülern. Ihre lebensfrohen Genreszenen wurden über Jahrhunderte Frans Hals zugeschrieben – bis man 1893 ihr Monogramm entdeckte."},
+{n:"Rachel Ruysch",l:"1664–1750",o:"Amsterdam · Düsseldorf",w:"Blumenstillleben, z. B. „Blumen in einer Vase“ (um 1700)",t:"Tochter eines Anatomen, malte botanisch genaue, dynamisch komponierte Sträuße. Hofmalerin des Kurfürsten Johann Wilhelm in Düsseldorf und zu Lebzeiten eine der bestbezahlten Künstlerinnen und Künstler der Niederlande – mit zehn Kindern."},
+{n:"Maria Sibylla Merian",l:"1647–1717",o:"Frankfurt · Nürnberg · Amsterdam · Surinam",w:"„Metamorphosis insectorum Surinamensium“ (1705)",t:"Künstlerin und Naturforscherin: Sie beobachtete die Verwandlung von Raupe zu Schmetterling und reiste 1699 mit ihrer Tochter auf eigene Kosten nach Surinam. Ihre Tafeln verbinden Kunst und Wissenschaft – und benennen auch das Wissen versklavter und indigener Menschen."}],
+o:"Caravaggio, Peter Paul Rubens, Rembrandt, Jan Vermeer, Diego Velázquez, Gian Lorenzo Bernini"},
+
+{id:"rokoko",n:"Rokoko",a:1720,b:1780,c:"#c98a9a",
+k:"Leichtigkeit, Pastell und Spiel: Die Kunst zieht vom Thronsaal in den Salon.",
+ctx:["Nach dem Tod Ludwigs XIV. (1715) verlässt der Adel das strenge Versailles und richtet sich in Pariser Stadtpalais ein. Statt Machtdemonstration zählen Vergnügen, Liebe, Konversation. Die Aufklärung (Voltaire, die Encyclopédie ab 1751) diskutiert Vernunft und Menschenrechte – oft in Salons, die von Frauen wie Madame Geoffrin geführt werden.",
+"Die Pariser Académie royale nahm nur ausnahmsweise Frauen auf und begrenzte ihre Zahl 1770 auf vier. Das Pastell und das Porträt galten als „angemessen“ – genau dort erreichten Malerinnen europäischen Ruhm."],
+mk:["Helle Pastellfarben, Rosa, Hellblau, Gold","Rocaille: asymmetrisches Muschel-Ornament","Galante Feste, Liebesszenen, Schäferidyllen","Intime Porträts statt Staatsbilder","Gesamtkunstwerk aus Raum, Stuck und Malerei"],
+s:[["Fête galante","Elegante Gesellschaften im Park, nach Watteau"],["Pastellmalerei","Trockene Farbkreide – samtige Haut, schnelles Arbeiten"],["Süddeutsches Rokoko","Kirchenräume wie die Wieskirche (1745–54)"],["Chinoiserie","Fantasien über Ostasien in Porzellan und Tapeten"]],
+f:[
+{n:"Rosalba Carriera",l:"1673–1757",o:"Venedig · Paris",w:"Pastellporträts, z. B. „Selbstbildnis als Winter“ (1731)",t:"Machte das Pastell in ganz Europa zur Modetechnik. Bei ihrem Paris-Aufenthalt 1720 wurde sie in die Académie royale aufgenommen; Sammler von Dresden bis London rissen sich um ihre Bildnisse."},
+{n:"Élisabeth Vigée Le Brun",l:"1755–1842",o:"Paris · Exil in Italien, Wien, Russland",w:"„Marie-Antoinette und ihre Kinder“ (1787)",t:"Lieblingsmalerin der Königin, über 600 Porträts. 1783 in die Académie aufgenommen. Mit der Revolution 1789 floh sie und machte im Exil an allen Höfen Europas Karriere. Ihr lächelndes Selbstbildnis mit sichtbaren Zähnen galt als Skandal."},
+{n:"Adélaïde Labille-Guiard",l:"1749–1803",o:"Paris",w:"„Selbstbildnis mit zwei Schülerinnen“ (1785)",t:"Wurde am selben Tag wie Vigée Le Brun in die Académie aufgenommen. Sie bildete gezielt junge Frauen aus und forderte während der Revolution, die Begrenzung auf vier Akademikerinnen abzuschaffen."}],
+o:"Antoine Watteau, François Boucher, Jean-Honoré Fragonard, Giovanni Battista Tiepolo, Jean Siméon Chardin"},
+
+{id:"klassizismus",n:"Klassizismus & Romantik",a:1770,b:1850,c:"#3d5a80",
+k:"Erst Vernunft und Antike, dann Gefühl und Natur: Zwei Antworten auf eine Welt im Umbruch.",
+ctx:["Die Ausgrabungen von Herculaneum und Pompeji und Winckelmanns Ideal der „edlen Einfalt und stillen Größe“ (1755) machen die Antike zum Vorbild. Die Französische Revolution (1789) und Napoleon nutzen den strengen Klassizismus als Bildsprache für Tugend, Opfer und Macht.",
+"Als Gegenbewegung zur Aufklärung und zur beginnenden Industrialisierung entsteht die Romantik: Sehnsucht, Natur, Nacht, Mittelalter, nationale Identität. Für Frauen öffnet sich ein Spalt: Ab 1791 darf im Pariser Salon jeder ausstellen, nicht nur Akademiemitglieder – die Zahl der ausstellenden Künstlerinnen steigt deutlich."],
+mk:["Klassizismus: klare Linie, Statuenhaftigkeit, antike Helden","Historienbild als höchste Gattung","Romantik: Landschaft als Spiegel der Seele, das Erhabene","Rückenfiguren, Nebel, Ruinen, Mondlicht","Wiederentdeckung des Mittelalters"],
+s:[["Klassizismus","David, Ingres, Canova: Ordnung und Ideal"],["Romantik","Friedrich, Turner, Delacroix: Gefühl und Naturgewalt"],["Nazarener","Deutsche Maler in Rom, religiöse Erneuerung nach Raffael"],["Biedermeier","Bürgerliche Häuslichkeit im deutschsprachigen Raum, ca. 1815–48"],["Präraffaeliten","England ab 1848: Detailtreue, Mittelalter, leuchtende Farben"]],
+f:[
+{n:"Angelika Kauffmann",l:"1741–1807",o:"Chur · London · Rom",w:"„Selbstbildnis am Scheideweg zwischen Musik und Malerei“ (1794)",t:"In Chur (Graubünden) geboren, ein Wunderkind. 1768 eine von nur zwei Gründungsmitgliederinnen der Royal Academy in London. Sie wagte sich an die Historienmalerei, die Königsgattung. Ihr Haus in Rom war Treffpunkt von Goethe bis Herder."},
+{n:"Marie-Guillemine Benoist",l:"1768–1826",o:"Paris",w:"„Porträt Madeleine“ (1800)",t:"Schülerin von David. Ihr würdevolles Bildnis einer Schwarzen Frau entstand kurz nach der Abschaffung der Sklaverei (1794) und vor ihrer Wiedereinführung durch Napoleon (1802). Lange trug es nur den Titel „Bildnis einer Schwarzen“ – seit 2019 nennt man das Modell beim Namen."},
+{n:"Louise Seidler",l:"1786–1866",o:"Jena · Weimar · Rom",w:"Bildnisse und religiöse Bilder im Stil der Nazarener",t:"Studierte in Dresden und Rom im Kreis der Nazarener. Goethe förderte sie, später wurde sie Kustodin der großherzoglichen Gemäldesammlung in Weimar – eine der ersten Frauen in einem solchen Museumsamt."},
+{n:"Elizabeth Siddal",l:"1829–1862",o:"London",w:"„Lady Clare“ (1857)",t:"Bekannt als Modell für Millais’ „Ophelia“ – doch sie war selbst Malerin und Dichterin, die einzige Frau, die 1857 in der Präraffaeliten-Ausstellung zeigte. Der Kritiker John Ruskin zahlte ihr ein Jahresgehalt für ihre Werke."}],
+o:"Jacques-Louis David, Jean-Auguste-Dominique Ingres, Francisco de Goya, Caspar David Friedrich, William Turner, Eugène Delacroix"},
+
+{id:"realismus",n:"Realismus & Naturalismus",a:1840,b:1890,c:"#5b6b3a",
+k:"Zeig die Welt, wie sie ist: Bauern, Arbeit, Alltag – ohne Ideal und ohne Götter.",
+ctx:["Industrialisierung, Eisenbahn und Großstädte verändern das Leben, die Revolutionen von 1848 scheitern, aber die soziale Frage bleibt. Die Fotografie (1839) zwingt die Malerei, neu über Wahrheit nachzudenken. Courbet zeigt 1855 seine abgelehnten Bilder im eigenen „Pavillon des Realismus“.",
+"Frauen blieben die staatlichen Akademien verschlossen (die Pariser École des Beaux-Arts öffnete erst 1897). Sie lernten in Privatateliers wie der Académie Julian – zu doppelten Gebühren. Gleichzeitig entstehen Künstlerinnenvereine, etwa der Verein der Berliner Künstlerinnen (1867)."],
+mk:["Alltag, Arbeit und einfache Leute als bildwürdige Themen","Naturstudium und genaue Beobachtung","Dunklere, erdige Palette","Malen im Freien (Barbizon) als Vorstufe des Impressionismus","Sozialkritik"],
+s:[["Realismus","Courbet, Millet, Daumier – Frankreich ab ca. 1848"],["Schule von Barbizon","Landschaftsmaler im Wald von Fontainebleau"],["Naturalismus","Noch genauer, oft wissenschaftlich-sozial (Zola in der Literatur)"],["Peredwischniki","Russische „Wanderer“ zeigen Kunst in der Provinz"],["Skagen-Maler","Dänische Kolonie am Meer, Licht des Nordens"],["Kunstfotografie","Fotografie wird als eigene Kunst entdeckt"]],
+f:[
+{n:"Rosa Bonheur",l:"1822–1899",o:"Paris · Fontainebleau",w:"„Der Pferdemarkt“ (1852–55)",t:"Die berühmteste Tiermalerin ihrer Zeit. Um auf Viehmärkten und in Schlachthöfen zu studieren, brauchte sie eine polizeiliche Erlaubnis zum Tragen von Hosen. 1865 erhielt sie als erste Künstlerin das Kreuz der Ehrenlegion. Sie lebte offen mit Frauen zusammen."},
+{n:"Julia Margaret Cameron",l:"1815–1879",o:"Kalkutta · Isle of Wight",w:"Porträtfotografien, z. B. „Julia Jackson“ (1867)",t:"Bekam mit 48 Jahren eine Kamera geschenkt und wurde eine Pionierin der Kunstfotografie. Ihre bewusst unscharfen, sehr nahen Porträts brachen alle technischen Regeln der Zeit."},
+{n:"Elizabeth Thompson (Lady Butler)",l:"1846–1933",o:"London",w:"„The Roll Call“ (1874)",t:"Zeigte den Krieg nicht als Heldentat, sondern aus Sicht erschöpfter Soldaten. Das Bild war eine Sensation, Queen Victoria kaufte es. 1879 verpasste sie die Aufnahme in die Royal Academy um zwei Stimmen."},
+{n:"Anna Ancher",l:"1859–1935",o:"Skagen (Dänemark)",w:"„Sonnenschein in der blauen Stube“ (1891)",t:"Die einzige Skagen-Malerin, die selbst aus Skagen stammte. Sie malte das Licht in stillen Innenräumen und Frauen bei der Arbeit – zwischen Realismus und Impressionismus."},
+{n:"Marie Bashkirtseff",l:"1858–1884",o:"Ukraine · Paris",w:"„Ein Meeting“ (1884)",t:"Studierte an der Académie Julian, malte naturalistisch Pariser Straßenkinder. Ihr Tagebuch über den Ehrgeiz einer jungen Künstlerin wurde nach ihrem frühen Tod ein Weltbestseller."}],
+o:"Gustave Courbet, Jean-François Millet, Honoré Daumier, Adolph Menzel, Wilhelm Leibl, Ilja Repin"},
+
+{id:"impressionismus",n:"Impressionismus",a:1860,b:1900,c:"#4f86b5",
+k:"Licht, Augenblick, moderne Stadt: Gemalt wird, was das Auge in einem flüchtigen Moment sieht.",
+ctx:["Paris wird unter Baron Haussmann zur modernen Metropole mit Boulevards, Cafés und Bahnhöfen. Farben in Tuben (ab 1841) und die Eisenbahn machen das Malen im Freien leicht. Japanische Holzschnitte und die Fotografie inspirieren neue Bildausschnitte. Weil der offizielle Salon sie ablehnte, organisierte eine Gruppe 1874 ihre erste eigene Ausstellung im ehemaligen Atelier des Fotografen Nadar.",
+"Bürgerliche Frauen durften sich nicht frei in Bars, Cafés-concerts oder nachts auf der Straße bewegen. Darum malten Berthe Morisot und Mary Cassatt vor allem Innenräume, Gärten, Balkone und Theaterlogen – die Räume, in denen sich weibliche Moderne abspielte. Die Kunsthistorikerin Griselda Pollock hat das als „Räume der Weiblichkeit“ beschrieben."],
+mk:["Malen im Freien (en plein air)","Licht und Atmosphäre statt fester Umrisse","Sichtbare, schnelle Pinselstriche","Helle, reine Farben; farbige Schatten","Angeschnittene, spontane Bildausschnitte","Moderne Motive: Freizeit, Stadt, Bahnhöfe"],
+s:[["Französischer Impressionismus","Die acht Gruppenausstellungen 1874–1886"],["Deutscher Impressionismus","Liebermann, Corinth, Slevogt – Berlin um 1900"],["Amerikanischer Impressionismus","Cassatt und Nachfolger in den USA"],["Skandinavisches Licht","Skagen, Finnland: nordischer Sommer"]],
+f:[
+{n:"Berthe Morisot",l:"1841–1895",o:"Paris",w:"„Die Wiege“ (1872)",t:"Gründungsmitglied der Gruppe; sie stellte bei sieben der acht Impressionisten-Ausstellungen aus (sie fehlte nur 1879 nach der Geburt ihrer Tochter). Ihr Pinselstrich war der freieste und skizzenhafteste der ganzen Gruppe."},
+{n:"Mary Cassatt",l:"1844–1926",o:"Pittsburgh · Paris",w:"„Kleines Mädchen in einem blauen Sessel“ (1878)",t:"Die Amerikanerin wurde von Degas eingeladen und stellte ab 1879 mit der Gruppe aus. Berühmt für Mutter-Kind-Szenen ohne Kitsch und Druckgrafik nach japanischem Vorbild. Sie vermittelte amerikanischen Sammlern Impressionisten – deshalb hängen so viele in US-Museen."},
+{n:"Marie Bracquemond",l:"1840–1916",o:"Paris · Sèvres",w:"„Auf der Terrasse in Sèvres“ (1880)",t:"Stellte 1879, 1880 und 1886 mit den Impressionisten aus und malte leuchtende Freilichtszenen. Ihr Mann, der Grafiker Félix Bracquemond, war eifersüchtig auf ihren Erfolg; um 1890 gab sie die Malerei fast ganz auf."},
+{n:"Eva Gonzalès",l:"1849–1883",o:"Paris",w:"„Eine Loge im Théâtre des Italiens“ (um 1874)",t:"Die einzige offizielle Schülerin Édouard Manets. Wie er stellte sie im Salon aus, nie bei den Impressionisten. Sie starb mit 34 Jahren kurz nach der Geburt ihres Sohnes."}],
+o:"Claude Monet, Pierre-Auguste Renoir, Edgar Degas, Camille Pissarro, Alfred Sisley, Édouard Manet, Gustave Caillebotte, Max Liebermann"},
+
+{id:"jugendstil",n:"Postimpressionismus & Jugendstil",a:1885,b:1914,c:"#b08a2e",
+k:"Farbe und Form werden frei: Kunst soll Ausdruck, Symbol und schöne Lebenswelt sein.",
+ctx:["Die Belle Époque: Weltausstellungen (Paris 1889 mit Eiffelturm, 1900), Elektrizität, Kolonialreiche, Freuds „Traumdeutung“ (1900). Viele Künstler wollen über das bloße Sehen des Impressionismus hinaus – zu Struktur (Cézanne), Gefühl (van Gogh) oder Symbol (Gauguin).",
+"Der Jugendstil will die Trennung von „hoher“ Kunst und Kunsthandwerk aufheben – ein Feld, in dem Frauen schon stark vertreten waren. Die Frauenbewegung wird lauter, erste Akademien öffnen sich, und Künstlerinnen beginnen, ihren eigenen Körper selbst darzustellen statt nur Modell zu sein."],
+mk:["Farbe als Ausdrucksmittel, nicht als Abbild","Flächigkeit und Konturen","Symbole, Träume, Mythen","Pflanzliche, geschwungene Linie (Jugendstil)","Gesamtkunstwerk: Möbel, Plakat, Schmuck, Architektur"],
+s:[["Neoimpressionismus / Pointillismus","Seurat, Signac: Farbpunkte nach Farbtheorie"],["Schule von Pont-Aven & Nabis","Gauguin, Bonnard, Vuillard: flächig, dekorativ"],["Symbolismus","Moreau, Redon, Munch: Seele, Tod, Erotik"],["Jugendstil / Art nouveau","Mucha, Horta, Glasgow, München"],["Wiener Secession","Klimt und Hoffmann ab 1897, Wiener Werkstätte"],["Arts and Crafts","England: Morris, Handwerk gegen Industrieware"]],
+f:[
+{n:"Suzanne Valadon",l:"1865–1938",o:"Paris (Montmartre)",w:"„Adam und Eva“ (1909)",t:"Zirkusartistin, dann gefragtes Modell für Renoir und Toulouse-Lautrec – und heimlich Autodidaktin. Degas kaufte ihre Zeichnungen. 1894 als erste Frau in die Société Nationale des Beaux-Arts aufgenommen. Sie malte Akte ohne Schönfärberei, darunter als eine der ersten Frauen einen männlichen Akt."},
+{n:"Camille Claudel",l:"1864–1943",o:"Paris",w:"„Der Walzer“ (1889–1905), „Das reife Alter“ (ab 1890er)",t:"Bildhauerin von großer Ausdruckskraft, Mitarbeiterin und Partnerin Rodins – und lange in seinem Schatten. Ab 1913 wurde sie auf Betreiben ihrer Familie in psychiatrische Anstalten eingewiesen, wo sie 30 Jahre bis zu ihrem Tod blieb."},
+{n:"Margaret Macdonald Mackintosh",l:"1864–1933",o:"Glasgow",w:"„The May Queen“ (1900)",t:"Teil der „Glasgow Four“ mit ihrer Schwester Frances, Herbert MacNair und Charles Rennie Mackintosh. Ihre Gesso-Reliefs, Metallarbeiten und Textilien prägten den Glasgow Style; Charles sagte, sie sei das Genie, er habe nur Talent."}],
+o:"Paul Cézanne, Vincent van Gogh, Paul Gauguin, Georges Seurat, Henri de Toulouse-Lautrec, Gustav Klimt, Alfons Mucha, Edvard Munch"},
+
+{id:"expressionismus",n:"Expressionismus",a:1905,b:1925,c:"#d0442c",
+k:"Innen statt außen: Gefühle in grellen Farben und harten Formen – vor und nach dem Ersten Weltkrieg.",
+ctx:["Großstadt, Nervosität, Nietzsche und Freud: Junge Künstler rebellieren gegen akademische Malerei und bürgerliche Moral. In Dresden gründet sich 1905 „Die Brücke“, in Paris schockieren die „Fauves“ (wilden Tiere), in München entsteht 1911 „Der Blaue Reiter“. Der Erste Weltkrieg (1914–18) zerstört Leben und Illusionen.",
+"In Deutschland durften Frauen erst ab 1919 an staatlichen Kunstakademien studieren. Vorher lernten sie an teuren „Damenakademien“ oder privaten Schulen wie Kandinskys Phalanx in München. Viele Expressionistinnen wurden nach 1945 als „Begleiterin von …“ abgetan – ihre Neubewertung begann erst spät."],
+mk:["Starke, ungemischte Farben","Verzerrte Formen und Perspektiven","Dicke Konturen, grobe Pinselführung","Holzschnitt-Renaissance","Mensch, Natur, Großstadt, Krieg","Inspiration aus außereuropäischer Kunst – heute als koloniale Aneignung kritisch gesehen"],
+s:[["Fauvismus","Paris 1905: Matisse, Derain – reine Farbe"],["Die Brücke","Dresden/Berlin 1905–13: Kirchner, Heckel, Schmidt-Rottluff"],["Der Blaue Reiter","München 1911: Kandinsky, Marc, Münter – Geistiges in der Kunst"],["Wiener Expressionismus","Schiele, Kokoschka"],["Rheinischer Expressionismus","Macke und Kreis, heller und lyrischer"]],
+f:[
+{n:"Paula Modersohn-Becker",l:"1876–1907",o:"Worpswede · Paris",w:"„Selbstbildnis am 6. Hochzeitstag“ (1906)",t:"Wegbereiterin des Expressionismus: einfache, monumentale Formen nach Cézanne und Gauguin. Ihr Selbstbildnis gilt als erster Akt-Selbstporträt einer Malerin. Sie starb mit 31 kurz nach der Geburt ihrer Tochter; 1927 entstand in Bremen das erste Museum der Welt für eine Malerin."},
+{n:"Gabriele Münter",l:"1877–1962",o:"München · Murnau",w:"„Jawlensky und Werefkin“ (1909)",t:"Mitbegründerin der Neuen Künstlervereinigung München und des Blauen Reiters, lange Partnerin Kandinskys. In der NS-Zeit versteckte sie Hunderte Werke von ihm und anderen in ihrem Keller in Murnau und schenkte sie 1957 dem Lenbachhaus."},
+{n:"Marianne von Werefkin",l:"1860–1938",o:"St. Petersburg · München · Ascona",w:"„Selbstbildnis I“ (um 1910)",t:"Russische Adlige, Malerin und Theoretikerin; ihr Münchner Salon war Keimzelle des Blauen Reiters. Ab 1918 lebte sie in Ascona (Tessin) und gründete dort die Künstlergruppe „Der große Bär“ mit. Ihr Werk ist heute im Museo comunale d’arte moderna Ascona zu sehen."},
+{n:"Käthe Kollwitz",l:"1867–1945",o:"Königsberg · Berlin",w:"Zyklus „Ein Weberaufstand“ (1893–97), „Krieg“ (1921–22)",t:"Grafikerin und Bildhauerin zwischen Naturalismus und Expressionismus: Armut, Hunger, Mutterschaft, Krieg. Ihr Sohn Peter fiel 1914. 1919 wurde sie als erste Frau Professorin an der Preußischen Akademie der Künste; die Nazis drängten sie 1933 hinaus."}],
+o:"Ernst Ludwig Kirchner, Erich Heckel, Emil Nolde, Wassily Kandinsky, Franz Marc, August Macke, Henri Matisse, Egon Schiele, Oskar Kokoschka"},
+
+{id:"avantgarde",n:"Kubismus, Futurismus & Abstraktion",a:1907,b:1935,c:"#2f6f6a",
+k:"Die Welt zerlegt und neu gebaut: Mehrere Ansichten zugleich, Geschwindigkeit – und schließlich gar kein Gegenstand mehr.",
+ctx:["Relativitätstheorie, Kino, Auto und Flugzeug verändern Raum- und Zeitgefühl. Picasso und Braque zerlegen ab 1907 die Dinge in Facetten, die Futuristen (Manifest 1909) feiern Maschine und Tempo. Nach der Russischen Revolution 1917 soll Kunst eine neue Gesellschaft gestalten.",
+"Besonders in der russischen Avantgarde waren Künstlerinnen ungewöhnlich zahlreich und gleichberechtigt – man sprach später von den „Amazonen der Avantgarde“. Und ausgerechnet eine schwedische Malerin, Hilma af Klint, malte abstrakte Bilder Jahre vor den Männern, die als Erfinder der Abstraktion gelten."],
+mk:["Auflösung der Zentralperspektive","Mehrere Blickwinkel in einem Bild","Collage und Papier collé","Darstellung von Bewegung und Tempo","Reine Geometrie und Farbe ohne Gegenstand","Kunst geht über ins Design: Stoffe, Plakate, Bühne"],
+s:[["Kubismus","Analytisch (1909–12) und synthetisch (ab 1912)"],["Orphismus / Simultanismus","Kreisende Farbrhythmen – die Delaunays"],["Futurismus","Italien 1909: Boccioni, Balla, Benedetta"],["Rayonismus","Russland 1912: Lichtstrahlen – Gontscharowa, Larionow"],["Suprematismus","Malewitsch 1915: reine Empfindung, schwarzes Quadrat"],["Konstruktivismus","Kunst als Konstruktion für die Gesellschaft"],["De Stijl","Niederlande 1917: Mondrian, Primärfarben, Raster"]],
+f:[
+{n:"Hilma af Klint",l:"1862–1944",o:"Stockholm",w:"„Die zehn Größten“ (1907) aus den „Gemälden für den Tempel“",t:"Ausgebildete Malerin und Spiritistin. Ab 1906 schuf sie über 190 abstrakte Bilder – vor Kandinsky, Mondrian und Malewitsch. Sie verfügte, ihr Werk erst 20 Jahre nach ihrem Tod zu zeigen. Ihre Guggenheim-Ausstellung 2018/19 wurde zur meistbesuchten in der Geschichte des Museums."},
+{n:"Sonia Delaunay",l:"1885–1979",o:"Ukraine · Paris",w:"Patchwork-Decke für ihren Sohn (1911), „Bal Bullier“ (1913)",t:"Entwickelte mit Robert Delaunay den Simultanismus. Sie trug ihre Kunst in Mode, Stoffe, Bucheinbände und Autos. 1964 bekam sie als erste lebende Künstlerin eine Ausstellung im Louvre."},
+{n:"Natalia Gontscharowa",l:"1881–1962",o:"Moskau · Paris",w:"„Der Radfahrer“ (1913)",t:"Eine der Begründerinnen des Rayonismus und Futurismus in Russland, verbunden mit russischer Volkskunst. Ihre Ausstellung 1913 mit über 700 Werken war die erste große Einzelschau eines russischen Avantgarde-Künstlers. Später Bühnenbildnerin für die Ballets Russes."},
+{n:"Ljubow Popowa",l:"1889–1924",o:"Moskau",w:"„Malerische Architektonik“ (1916–18)",t:"Vom Kubofuturismus zur ungegenständlichen Malerei und zum Konstruktivismus. Sie entwarf Stoffe für Massenproduktion und Bühnenbilder wie für „Der großmütige Hahnrei“ (1922). Sie starb mit 35 an Scharlach."}],
+o:"Pablo Picasso, Georges Braque, Juan Gris, Robert Delaunay, Umberto Boccioni, Kasimir Malewitsch, Wladimir Tatlin, Piet Mondrian"},
+
+{id:"surrealismus",n:"Dada & Surrealismus",a:1916,b:1950,c:"#7a4fa3",
+k:"Unsinn gegen den Wahnsinn des Kriegs, dann die Welt der Träume und des Unbewussten.",
+ctx:["Mitten im Ersten Weltkrieg gründen Emmy Hennings und Hugo Ball 1916 in Zürich das Cabaret Voltaire: Dada verspottet mit Lautgedichten, Zufall und Collage eine Gesellschaft, die Millionen in den Tod schickt. André Bretons Manifest von 1924 begründet den Surrealismus, inspiriert von Freuds Psychoanalyse.",
+"Die Surrealisten verehrten „die Frau“ als Muse, Kindfrau oder Rätsel – reale Künstlerinnen mussten sich gegen diese Rolle behaupten. Viele entwickelten ihr Werk erst nach der Trennung von der Gruppe voll. Mit den Nazis (Ausstellung „Entartete Kunst“, 1937) und dem Zweiten Weltkrieg flohen viele nach Mexiko und New York."],
+mk:["Zufall, Unsinn, Provokation","Collage, Fotomontage, Readymade","Traumbilder und unmögliche Kombinationen","Automatisches Zeichnen und Schreiben","Frottage, Decalcomanie und andere Techniken des Zufalls","Rätselhafte, verfremdete Objekte"],
+s:[["Zürich Dada","1916, Cabaret Voltaire – Ball, Hennings, Arp, Taeuber-Arp"],["Berlin Dada","Politisch, Fotomontage – Höch, Hausmann, Heartfield"],["Veristischer Surrealismus","Täuschend echt gemalte Träume – Dalí, Magritte"],["Automatistischer Surrealismus","Spontan, abstrakt – Miró, Masson"],["Surrealismus in Mexiko","Exil-Kreis um Carrington und Varo"]],
+f:[
+{n:"Hannah Höch",l:"1889–1978",o:"Gotha · Berlin",w:"„Schnitt mit dem Küchenmesser Dada durch die letzte weimarer Bierbauchkulturepoche Deutschlands“ (1919/20)",t:"Einzige Frau im Kern von Berlin Dada und Pionierin der Fotomontage. Sie zerschnitt Zeitschriftenbilder zu bissigen Kommentaren über Politik und die „Neue Frau“. Die NS-Zeit überstand sie zurückgezogen in Berlin-Heiligensee und rettete dort Dada-Werke."},
+{n:"Sophie Taeuber-Arp",l:"1889–1943",o:"Davos · Zürich · Strassburg",w:"„Dada-Kopf“ (1920)",t:"Tänzerin im Cabaret Voltaire, Textil- und Formgestalterin, Malerin, Architektin. Ihre geometrische Abstraktion war radikal modern; mit Hans Arp und Theo van Doesburg gestaltete sie das Café Aubette in Strassburg. Sie war auf der Schweizer 50-Franken-Note abgebildet."},
+{n:"Meret Oppenheim",l:"1913–1985",o:"Berlin · Basel · Paris · Bern",w:"„Objet (Frühstück im Pelz)“ (1936)",t:"Mit 22 schuf sie mit einer pelzbezogenen Tasse eines der berühmtesten Objekte des Surrealismus. Danach folgte eine lange Krise. 1975 sagte sie in ihrer Rede zum Basler Kunstpreis: „Die Freiheit wird einem nicht gegeben, man muss sie nehmen.“"},
+{n:"Leonora Carrington",l:"1917–2011",o:"England · Paris · Mexiko-Stadt",w:"„Selbstbildnis (Das Gasthaus zum Morgenpferd)“ (um 1937–38)",t:"Floh aus reichem Elternhaus zu Max Ernst nach Frankreich, wurde nach dessen Internierung in eine Psychiatrie eingewiesen und entkam nach Mexiko. Dort schuf sie mit Remedios Varo eine eigene Welt aus Alchemie, Tieren und weiblicher Magie – auch als Schriftstellerin."},
+{n:"Frida Kahlo",l:"1907–1954",o:"Mexiko-Stadt",w:"„Die zwei Fridas“ (1939)",t:"Breton nannte sie Surrealistin, sie widersprach: „Ich habe nie Träume gemalt. Ich habe meine eigene Wirklichkeit gemalt.“ Nach einem Busunfall lebte sie mit Schmerzen und malte über Körper, Identität, Mexiko und ihre Ehe mit Diego Rivera."},
+{n:"Claude Cahun",l:"1894–1954",o:"Nantes · Paris · Jersey",w:"Selbstporträts (um 1928), Buch „Aveux non avenus“ (1930)",t:"Fotografin und Autorin, die in Selbstinszenierungen Geschlecht als Maske zeigte – Jahrzehnte vor Gender-Theorien. Auf Jersey leistete sie mit ihrer Partnerin Marcel Moore Widerstand gegen die deutsche Besatzung und wurde 1944 zum Tod verurteilt, aber nicht hingerichtet."}],
+o:"Hugo Ball, Hans Arp, Raoul Hausmann, Marcel Duchamp, Max Ernst, Salvador Dalí, René Magritte, Joan Miró, Man Ray"},
+
+{id:"bauhaus",n:"Bauhaus, Neue Sachlichkeit & Art déco",a:1919,b:1939,c:"#c23b22",
+k:"Nüchterner Blick und neue Form: Die „Neue Frau“, das Design der Moderne und die Krisen der Zwischenkriegszeit.",
+ctx:["Nach dem Krieg: Weimarer Republik, Frauenwahlrecht in Deutschland (1918/19; in der Schweiz erst 1971), Inflation 1923, Weltwirtschaftskrise 1929. Die „Neue Frau“ trägt Bubikopf, arbeitet im Büro, raucht und tanzt. Mit der NS-Machtübernahme 1933 wird das Bauhaus geschlossen, viele Künstlerinnen werden verfolgt oder emigrieren.",
+"Das Bauhaus versprach 1919 die Gleichberechtigung aller Studierenden – und hatte anfangs mehr Bewerberinnen als Bewerber. Die Leitung lenkte Frauen aber meist in die Weberei. Gerade dort entstanden einige der radikalsten Arbeiten der Schule."],
+mk:["Form folgt Funktion","Einheit von Kunst, Handwerk und Industrie","Präzise, kühle, oft unbarmherzige Malerei","Großstadt, Typen, Außenseiter","Glamour, Geometrie und Luxus (Art déco)","Neues Sehen: steile Perspektiven in der Fotografie"],
+s:[["Bauhaus","1919 Weimar, 1925 Dessau, 1932 Berlin, 1933 geschlossen"],["Neue Sachlichkeit","Verismus (Dix, Grosz) und Magischer Realismus (Schad)"],["Art déco","Elegante Geometrie in Mode, Möbeln, Architektur"],["Neues Sehen","Experimentelle Fotografie, Moholy-Nagy, Lucia Moholy"]],
+f:[
+{n:"Gunta Stölzl",l:"1897–1983",o:"München · Weimar · Dessau · Zürich",w:"Wandbehang „5 Chöre“ (1928)",t:"Leitete die Bauhaus-Weberei und machte sie zur wirtschaftlich erfolgreichsten Werkstatt. 1927 wurde sie die einzige Meisterin des Bauhauses. 1931 musste sie nach politischen Angriffen gehen und gründete in Zürich eine eigene Handweberei."},
+{n:"Anni Albers",l:"1899–1994",o:"Berlin · Dessau · Black Mountain College (USA)",w:"„Six Prayers“ (1966/67), Wandbehänge der 1920er",t:"Machte das Weben zur eigenständigen, abstrakten Kunst und experimentierte mit neuen Materialien. Emigrierte 1933 in die USA und unterrichtete am Black Mountain College. 1949 erhielt sie als erste Textilkünstlerin eine Einzelausstellung im MoMA."},
+{n:"Marianne Brandt",l:"1893–1983",o:"Chemnitz · Weimar · Dessau",w:"Teekännchen MT 49 (1924)",t:"Setzte sich als erste Frau in der Metallwerkstatt durch, wo sie anfangs nur Routinearbeiten bekam. Ihre Leuchten und Kannen wurden zu Ikonen des Designs, 1928 wurde sie stellvertretende Werkstattleiterin."},
+{n:"Lotte Laserstein",l:"1898–1993",o:"Berlin · Schweden",w:"„Abend über Potsdam“ (1930)",t:"Malte präzise und zugleich einfühlsam die moderne Frau. Als Jüdin verfolgt, emigrierte sie 1937 nach Schweden und geriet in Deutschland in Vergessenheit. Erst Ausstellungen seit den 2000ern (u. a. Städel 2018) holten sie zurück."},
+{n:"Tamara de Lempicka",l:"1898–1980",o:"Warschau · Paris · USA · Mexiko",w:"„Autoportrait (Tamara im grünen Bugatti)“ (1929)",t:"Die Malerin des Art déco: glänzende, kühle Körper, Geschwindigkeit, Luxus. Ihr Selbstbildnis am Steuer entstand für das Titelblatt der deutschen Modezeitschrift „Die Dame“ – ein Sinnbild der unabhängigen Frau."}],
+o:"Walter Gropius, Paul Klee, Oskar Schlemmer, László Moholy-Nagy, Otto Dix, George Grosz, Christian Schad"},
+
+{id:"abstrakt",n:"Abstrakter Expressionismus & Informel",a:1940,b:1965,c:"#1f3b73",
+k:"Nach der Katastrophe: Große Leinwände, freie Geste, Farbe als Erlebnis – New York wird Zentrum der Kunstwelt.",
+ctx:["Zweiter Weltkrieg und Holocaust erschüttern jede Gewissheit. Viele europäische Künstlerinnen und Künstler fliehen nach New York, das Paris als Kunsthauptstadt ablöst. Im Kalten Krieg wird freie, abstrakte Kunst auch politisch als Zeichen westlicher Freiheit gefördert. In Europa entstehen Informel und Tachismus; die erste documenta in Kassel (1955) holt die Moderne nach Deutschland zurück.",
+"Das Bild vom einsamen, trinkenden Macho-Genie (Pollock) prägte die Erzählung. Künstlerinnen wie Lee Krasner oder Elaine de Kooning wurden als „Frau von …“ wahrgenommen, obwohl sie von Anfang an dabei waren. Die Ausstellung „Women of Abstract Expressionism“ (Denver, 2016) hat das korrigiert."],
+mk:["Riesige Formate, die den Körper einbeziehen","Spontane Geste, Tropfen, Schütten","Malerei als Prozess und Handlung","Farbfelder, die meditativ wirken","Vollständig ungegenständlich"],
+s:[["Action Painting","Gestisch, körperlich – Pollock, de Kooning, Krasner"],["Farbfeldmalerei","Große ruhige Flächen – Rothko, Newman, Frankenthaler"],["Informel / Tachismus","Europa: Hartung, Soulages, Schumacher"],["Gutai","Japan 1954: Aktion, Material, Experiment"],["CoBrA","Kopenhagen–Brüssel–Amsterdam: kindlich, wild"]],
+f:[
+{n:"Lee Krasner",l:"1908–1984",o:"New York",w:"„The Seasons“ (1957)",t:"Schon vor Pollock eine anerkannte abstrakte Malerin, die ihn in die New Yorker Szene einführte. Ihr eigenes Werk – von den dichten „Little Image“-Bildern bis zu riesigen Leinwänden – wurde erst spät gewürdigt. Ihre Stiftung unterstützt bis heute Künstlerinnen und Künstler."},
+{n:"Helen Frankenthaler",l:"1928–2011",o:"New York",w:"„Mountains and Sea“ (1952)",t:"Erfand die „Soak-Stain“-Technik: Sie goss verdünnte Farbe auf ungrundierte Leinwand, die sich wie Aquarell vollsaugt. Damit legte sie den Grundstein für die Farbfeldmalerei der nächsten Generation."},
+{n:"Joan Mitchell",l:"1925–1992",o:"Chicago · New York · Vétheuil (Frankreich)",w:"„Hemlock“ (1956)",t:"Ihre kraftvollen, oft mehrteiligen Leinwände übersetzen erinnerte Landschaften und Gefühle in Pinselgewitter. Ab 1959 lebte sie in Frankreich, nahe Monets Giverny."},
+{n:"Elaine de Kooning",l:"1918–1989",o:"New York",w:"Porträts von John F. Kennedy (1962–63)",t:"Malerin und scharfsinnige Kunstkritikerin. Sie verband die freie Geste mit dem Porträt, was als „unmodern“ galt – und erhielt den Auftrag für das offizielle Präsidentenporträt Kennedys."},
+{n:"Atsuko Tanaka",l:"1932–2005",o:"Osaka",w:"„Electric Dress“ (1956)",t:"Mitglied der japanischen Gutai-Gruppe. Ihr Kleid aus blinkenden, bunt bemalten Glühbirnen trug sie selbst – Malerei, Performance und Technik in einem, Jahre bevor es dafür Begriffe gab."}],
+o:"Jackson Pollock, Willem de Kooning, Mark Rothko, Barnett Newman, Franz Kline, Hans Hartung, Pierre Soulages, Emil Schumacher"},
+
+{id:"pop",n:"Pop Art & Nouveau Réalisme",a:1955,b:1975,c:"#e2007a",
+k:"Konsum, Comics, Stars: Die Bilder der Massenkultur werden Kunst – mit Ironie und Glanz.",
+ctx:["Wirtschaftswunder, Supermarkt, Fernsehen und Werbung prägen den Alltag. Raumfahrt, der Mord an Kennedy (1963), der Vietnamkrieg und die Proteste von 1968 laufen gleichzeitig über die Bildschirme. Die Pille (ab 1960) und die Bürgerrechtsbewegung verändern Rollenbilder.",
+"Pop Art spielte ständig mit Frauenbildern aus der Werbung – meist aus männlichem Blick. Künstlerinnen wie Pauline Boty oder Evelyne Axell antworteten mit eigener, selbstbewusster Erotik und politischen Bildern. Sie wurden lange übersehen und erst seit den 2010er-Jahren in großen Ausstellungen („The World Goes Pop“, Tate 2015) neu gezeigt."],
+mk:["Motive aus Werbung, Comic, Film, Supermarkt","Siebdruck, Serie, Wiederholung","Leuchtende, flache Farben","Ironie und Distanz","Nouveau Réalisme: echte Gegenstände, Assemblage, Aktion","Op Art: optische Täuschung und Flimmern"],
+s:[["British Pop","Independent Group, Hamilton, Boty"],["American Pop","Warhol, Lichtenstein, Oldenburg, Marisol"],["Nouveau Réalisme","Paris 1960: Klein, Tinguely, Saint Phalle"],["Kapitalistischer Realismus","Düsseldorf 1963: Richter, Polke, Lueg"],["Op Art","Riley, Vasarely – Wahrnehmung als Thema"]],
+f:[
+{n:"Niki de Saint Phalle",l:"1930–2002",o:"Paris · Toskana · Kalifornien",w:"„Tirs“ (Schießbilder, ab 1961), „Nanas“ (ab 1965)",t:"Einzige Frau der Nouveaux Réalistes. Sie schoss mit dem Gewehr auf Farbbeutel in Gipsreliefs – Wut gegen Gewalt und Patriarchat. Danach folgten ihre üppigen, bunten „Nanas“ und der begehbare Tarotgarten in der Toskana."},
+{n:"Pauline Boty",l:"1938–1966",o:"London",w:"„The Only Blonde in the World“ (1963)",t:"Mitbegründerin der britischen Pop Art und deren einzige bekannte Malerin. Sie malte Marilyn Monroe, Politik und weibliches Begehren aus eigener Sicht. Sie starb mit 28 Jahren an Krebs; ihre Bilder lagen Jahrzehnte auf einem Bauernhof."},
+{n:"Marisol",l:"1930–2016",o:"Paris · Caracas · New York",w:"„The Party“ (1965–66)",t:"Venezolanisch-amerikanische Bildhauerin, die bemalte Holzblöcke, Fundstücke und Abgüsse ihres eigenen Gesichts zu satirischen Figurengruppen kombinierte. In den 1960ern ein Star der New Yorker Szene, neben Warhol."},
+{n:"Evelyne Axell",l:"1935–1972",o:"Namur · Brüssel",w:"„Ice Cream“ (1964)",t:"Belgische Schauspielerin, die bei René Magritte malen lernte. Ihre Bilder aus Lack und Plexiglas zeigen Frauenkörper selbstbestimmt und erotisch – eine frühe weibliche Antwort auf die Pop Art. Sie starb mit 37 bei einem Autounfall."},
+{n:"Bridget Riley",l:"geb. 1931",o:"London",w:"„Movement in Squares“ (1961)",t:"Hauptfigur der Op Art: schwarz-weiße, später farbige Muster, die auf der Netzhaut zu flimmern scheinen. 1968 gewann sie als erste Frau den großen Malereipreis der Biennale von Venedig."}],
+o:"Andy Warhol, Roy Lichtenstein, Richard Hamilton, Claes Oldenburg, Yves Klein, Jean Tinguely, Gerhard Richter, Sigmar Polke"},
+
+{id:"konzept",n:"Minimal, Fluxus, Konzept & Performance",a:1960,b:1980,c:"#4b4b4b",
+k:"Die Kunst verlässt das Bild: Idee, Handlung, Körper und Raum werden zum Werk.",
+ctx:["Studentenproteste, Vietnamkrieg, Frauenbewegung: Die Generation von 1968 misstraut Institutionen und Markt. Kunst soll nicht mehr ein verkäufliches Objekt sein, sondern eine Idee, eine Anweisung, ein Ereignis. Die tragbare Videokamera (ab 1965) eröffnet neue Möglichkeiten.",
+"Gerade Performance und Video waren neue Felder ohne männlich dominierte Tradition – und damit ideal für Künstlerinnen, die den eigenen Körper als Material und politisches Argument einsetzten."],
+mk:["Reduktion auf einfache Formen und Serien","Industrielle Materialien: Stahl, Neon, Latex","Idee wichtiger als Ausführung","Anweisungen, Partituren, Spiele","Körper als Material, Publikum als Mitspieler","Dokumentation durch Foto und Video"],
+s:[["Minimal Art","Judd, Flavin, Martin – Ordnung, Serie, Raum"],["Post-Minimalismus","Weiche, organische Materialien – Hesse"],["Fluxus","Kunst als Alltag und Spiel – Ono, Paik, Beuys"],["Konzeptkunst","Sprache und Idee – LeWitt, Kosuth, Darboven"],["Performance & Aktionskunst","Wiener Aktionismus, Body Art – Abramović, Export"],["Videokunst & Land Art","Neue Medien und Natur als Ort"]],
+f:[
+{n:"Yoko Ono",l:"geb. 1933",o:"Tokio · New York",w:"„Cut Piece“ (1964), Anweisungsbuch „Grapefruit“ (1964)",t:"Pionierin von Konzept- und Performancekunst im Fluxus-Umfeld. In „Cut Piece“ saß sie still auf der Bühne, während das Publikum Stücke aus ihrer Kleidung schnitt – eine Arbeit über Verletzlichkeit, Gewalt und Zuschauen."},
+{n:"Yayoi Kusama",l:"geb. 1929",o:"Matsumoto · New York · Tokio",w:"„Infinity Mirror Room – Phalli’s Field“ (1965)",t:"In New York (1958–73) malte sie endlose „Infinity Nets“ und schuf Spiegelräume, Happenings und Polka-Dot-Aktionen. Seit 1977 lebt sie freiwillig in einer psychiatrischen Klinik in Tokio und arbeitet täglich in ihrem Atelier nebenan."},
+{n:"Eva Hesse",l:"1936–1970",o:"Hamburg · New York",w:"„Hang Up“ (1966), „Contingent“ (1969)",t:"Als Kind mit einem Kindertransport vor den Nazis gerettet. Sie brach die strenge Minimal Art mit Latex, Schnur und Fiberglas auf – weich, absurd, verletzlich. Sie starb mit 34 an einem Hirntumor; ihr Werk prägt die Skulptur bis heute."},
+{n:"Agnes Martin",l:"1912–2004",o:"Kanada · New York · New Mexico",w:"„Friendship“ (1963)",t:"Feine Bleistiftraster und zarte Streifen auf großen Leinwänden – still, meditativ, voller Licht. Sie zog sich 1967 in die Wüste New Mexicos zurück. Sie wird zur Minimal Art gezählt, sah sich selbst aber eher in der Tradition der Abstrakten Expressionisten."},
+{n:"Marina Abramović",l:"geb. 1946",o:"Belgrad · Amsterdam · New York",w:"„Rhythm 0“ (1974), „The Artist Is Present“ (2010)",t:"In „Rhythm 0“ legte sie 72 Gegenstände – von der Rose bis zur Pistole – auf einen Tisch, und das Publikum durfte sechs Stunden lang alles mit ihr tun. Die Situation eskalierte. Sie gilt als „Großmutter der Performancekunst“."},
+{n:"VALIE EXPORT",l:"geb. 1940",o:"Linz · Wien",w:"„Tapp- und Tastkino“ (1968)",t:"Sie trug einen Kasten mit Vorhang vor der nackten Brust durch die Straßen – Passanten durften hineingreifen und sie dabei ansehen. Damit drehte sie den voyeuristischen Kino-Blick um. Wichtige Stimme des feministischen Aktionismus."}],
+o:"Donald Judd, Sol LeWitt, Dan Flavin, Joseph Beuys, Nam June Paik, Robert Smithson, Bruce Nauman"},
+
+{id:"feminismus",n:"Feministische Kunst",a:1970,b:1995,c:"#a32d5c",
+k:"„Das Private ist politisch“: Künstlerinnen fragen, warum es in den Museen fast nur Männer gibt – und ändern es.",
+ctx:["Die zweite Frauenbewegung kämpft für Selbstbestimmung, gleiche Löhne und das Recht auf Abtreibung; in der Schweiz erhalten Frauen 1971 das Stimmrecht. 1971 erscheint Linda Nochlins Essay „Why Have There Been No Great Women Artists?“: Nicht Talent fehlte, sondern Zugang zu Ausbildung, Aufträgen und Netzwerken.",
+"In Kalifornien gründen Judy Chicago und Miriam Schapiro das Feminist Art Program; ihr Projekt „Womanhouse“ (1972) verwandelt ein Haus in Installationen über Hausarbeit. Ab den 1980ern greifen Künstlerinnen Werbung und Medienbilder an; die AIDS-Krise und der Streit um Identität prägen die Kunst der Postmoderne."],
+mk:["Eigener Körper, Sexualität, Mutterschaft","Hausarbeit und „Frauenhandwerk“ wie Quilten und Sticken werden aufgewertet","Kollektive statt Einzelgenie","Kritik an Werbung und Medienbildern","Text, Statistik, Plakat","Intersektionalität: Schwarze und lateinamerikanische Perspektiven"],
+s:[["Feminist Art Movement","CalArts, Womanhouse, Frauenkunstzentren"],["Body Art","Körper als Ort von Macht und Erfahrung"],["Pattern and Decoration","Ornament und Textil gegen strenge Minimal Art"],["Pictures Generation","Aneignung von Medienbildern – Sherman, Kruger"],["Black Feminist Art","Ringgold, später Carrie Mae Weems, Lorna Simpson"],["Institutionskritik","Statistik und Protest – Guerrilla Girls"]],
+f:[
+{n:"Judy Chicago",l:"geb. 1939",o:"Chicago · Kalifornien · New Mexico",w:"„The Dinner Party“ (1974–79)",t:"Eine dreieckige Tafel mit 39 Gedecken für bedeutende Frauen der Geschichte, dazu 999 Namen auf dem Boden – gefertigt mit Hunderten Helferinnen in Porzellanmalerei und Stickerei. Seit 2007 dauerhaft im Brooklyn Museum."},
+{n:"Faith Ringgold",l:"1930–2024",o:"New York (Harlem)",w:"„Tar Beach“ (1988)",t:"Verband Malerei mit der afroamerikanischen Tradition des Quiltens zu „Story Quilts“. Sie protestierte gegen den Ausschluss Schwarzer Künstlerinnen aus Museen und schrieb erfolgreiche Kinderbücher."},
+{n:"Ana Mendieta",l:"1948–1985",o:"Havanna · Iowa · New York",w:"Serie „Siluetas“ (1973–80)",t:"Als Kind aus Kuba in die USA geschickt. Sie hinterließ die Umrisse ihres Körpers in Erde, Gras, Blumen, Feuer und Blut – Arbeiten über Gewalt, Exil und Zugehörigkeit. Ihr Tod durch einen Fenstersturz bleibt umstritten."},
+{n:"Cindy Sherman",l:"geb. 1954",o:"New York",w:"„Untitled Film Stills“ (1977–80)",t:"In 70 Schwarzweißfotos inszeniert sie sich als Hausfrau, Karrierefrau, Femme fatale aus erfundenen Filmen. Sie zeigt: Weiblichkeit ist eine Rolle, gemacht aus Medienklischees."},
+{n:"Barbara Kruger",l:"geb. 1945",o:"New York",w:"„Untitled (Your body is a battleground)“ (1989)",t:"Ehemalige Grafikdesignerin: Schwarz-weiße Fotos mit Schlagzeilen in Weiß auf Rot. Das berühmte Plakat entstand für eine Demonstration für das Recht auf Abtreibung in Washington."},
+{n:"Guerrilla Girls",l:"seit 1985",o:"New York",w:"„Do women have to be naked to get into the Met. Museum?“ (1989)",t:"Anonymes Kollektiv mit Gorillamasken. Sie zählten nach: Weniger als 5 % der Künstler in der Abteilung für moderne Kunst des Metropolitan Museum waren Frauen, aber 85 % der Akte weiblich. Ihre Plakate sind heute selbst in Museen."}],
+o:"Linda Nochlin (Kunsthistorikerin), Lucy Lippard (Kritikerin), Miriam Schapiro, Martha Rosler, Carolee Schneemann, Mary Kelly, Ulrike Rosenbach, Birgit Jürgenssen"},
+
+{id:"gegenwart",n:"Gegenwartskunst",a:1990,b:2026,c:"#0f7a8a",
+k:"Global, vielstimmig, digital: Identität, Geschichte, Ökologie und der eigene Blick auf die Welt.",
+ctx:["Mit dem Ende des Kalten Kriegs (1989) globalisiert sich die Kunstwelt: Biennalen von São Paulo bis Gwangju, ein boomender Markt, das Internet. Postkoloniale Perspektiven, Migration, #MeToo (2017), Black Lives Matter und die Klimakrise bestimmen die Debatten, zuletzt auch künstliche Intelligenz.",
+"Künstlerinnen sind heute sichtbarer denn je – die Biennale von Venedig 2022 zeigte erstmals mehrheitlich Werke von Frauen und nichtbinären Personen. Trotzdem zeigte eine Studie von 2019, dass nur etwa 11 % der Ankäufe großer US-Museen (2008–2018) von Frauen stammten."],
+mk:["Pluralismus: keine einheitliche Richtung mehr","Installation, Video, Performance, digitale Medien","Identität, Herkunft, Geschlecht, Körper","Aufarbeitung von Kolonialismus und Sklaverei","Partizipation und soziale Praxis","Ökologie und Nachhaltigkeit"],
+s:[["Young British Artists","1990er London – Tracey Emin, Sarah Lucas, Rachel Whiteread"],["Relationale Ästhetik","Kunst als soziale Begegnung"],["Postkoloniale Kunst","Globale Perspektiven, Archive, Erinnerung"],["Post-Internet & digitale Kunst","Netzkultur, Bildschirme, KI"],["Ökologische Kunst","Klima, Natur, Artenvielfalt"],["Neue Figuration","Rückkehr der gemalten Figur, oft mit Identitätsfragen"]],
+f:[
+{n:"Louise Bourgeois",l:"1911–2010",o:"Paris · New York",w:"„Maman“ (1999)",t:"Ihr Werk erstreckt sich über 70 Jahre, doch Weltruhm kam erst mit über 70. Die riesige Spinne „Maman“ ist eine Hommage an ihre Mutter, eine Tapisserie-Restauratorin – schützend und bedrohlich zugleich. Ihre „Cells“ verarbeiten Kindheit, Angst und Begehren."},
+{n:"Pipilotti Rist",l:"geb. 1962",o:"Grabs (SG) · Zürich",w:"„Ever Is Over All“ (1997)",t:"Schweizer Videokünstlerin: Eine Frau schlendert fröhlich die Straße entlang und zertrümmert mit einer Blume Autoscheiben, eine Polizistin grüßt freundlich. Ihre farbsatten, sinnlichen Videoräume laden zum Liegen und Eintauchen ein."},
+{n:"Kara Walker",l:"geb. 1969",o:"Kalifornien · New York",w:"„A Subtlety“ (2014)",t:"Mit scheinbar harmlosen Scherenschnitt-Silhouetten erzählt sie brutale Geschichten aus Sklaverei und Rassismus in den USA. „A Subtlety“ war eine riesige Sphinx aus Zucker in einer stillgelegten Zuckerfabrik."},
+{n:"Mona Hatoum",l:"geb. 1952",o:"Beirut · London",w:"„Hot Spot“ (2013)",t:"Palästinensische Künstlerin, in Beirut geboren und durch den Bürgerkrieg im Londoner Exil gestrandet. Alltägliche Dinge – Küchengeräte, Betten, Globen – werden bei ihr unheimlich, gefährlich oder glühend rot."},
+{n:"Shirin Neshat",l:"geb. 1957",o:"Qazvin (Iran) · New York",w:"Fotoserie „Women of Allah“ (1993–97)",t:"Schwarzweiß-Porträts von Frauen im Tschador, deren Haut mit persischer Kalligrafie beschrieben ist – Fragen nach Glaube, Gewalt und Weiblichkeit nach der Iranischen Revolution, aus der Perspektive des Exils."},
+{n:"Anne Imhof",l:"geb. 1978",o:"Gießen · Frankfurt · Berlin",w:"„Faust“ (2017)",t:"Ihre langen, kühlen Performances mit Performerinnen und Performern unter Glasböden verwandelten den Deutschen Pavillon in Venedig – sie erhielt dafür den Goldenen Löwen der Biennale."},
+{n:"Simone Leigh",l:"geb. 1967",o:"Chicago · New York",w:"„Brick House“ (2019), „Sovereignty“ (2022)",t:"Monumentale Skulpturen aus Keramik und Bronze, die Schwarze Frauen und afrikanische Formtraditionen ins Zentrum stellen. 2022 vertrat sie als erste Schwarze Frau die USA in Venedig und gewann den Goldenen Löwen."}],
+o:"Tracey Emin, Rachel Whiteread, Rosemarie Trockel, Isa Genzken, Hito Steyerl, Julie Mehretu, Olafur Eliasson, Ai Weiwei, Kerry James Marshall"}
+];
+
+const $=i=>document.getElementById(i);
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const A=E.flatMap(e=>e.f.map(f=>({...f,e,k:slug(f.n),y:+(f.l.match(/\d{4}/)||[0])[0]})));
+let done={};
+try{done=JSON.parse(localStorage.getItem("kunst-gelernt")||"{}")}catch(_){}
+const save=()=>{try{localStorage.setItem("kunst-gelernt",JSON.stringify(done))}catch(_){}};
+
+/* zeitachse: gestaucht, damit das dichte 20. Jahrhundert lesbar bleibt */
+const P=[[1400,0],[1700,22],[1850,40],[1900,53],[1950,74],[2026,100]];
+const sx=y=>{for(let i=1;i<P.length;i++)if(y<=P[i][0]){const[a,pa]=P[i-1],[b,pb]=P[i];return pa+(y-a)/(b-a)*(pb-pa)}return 100};
+$("ticks").innerHTML=[1400,1600,1800,1900,1950,2000].map(y=>`<span style="left:${sx(y)}%">${y}</span>`).join("");
+$("tl").innerHTML=E.map(e=>`<a class="row" id="r-${e.id}" href="#${e.id}" aria-label="${e.n}, ${e.a} bis ${e.b===2026?"heute":e.b}"><span class="nm">${e.n}</span><span class="tr"><i style="left:${sx(e.a)}%;width:${sx(e.b)-sx(e.a)}%;background:${e.c}"></i></span></a>`).join("");
+
+let cur="impressionismus";
+const yrs=e=>`ca. ${e.a} – ${e.b===2026?"heute":e.b}`;
+function epoch(id){
+ const i=E.findIndex(e=>e.id===id),e=E[i],pv=E[i-1],nx=E[i+1];
+ cur=id;
+ document.documentElement.style.setProperty("--c",e.c);
+ $("v-ep").innerHTML=`
+ <div class="hero band"><div class="in"><div class="yrs">${yrs(e)}</div><h2>${e.n}</h2><p>${e.k}</p></div></div>
+ <div class="band"><div class="in grid2">
+  <div class="ctx"><h3>Geschichtlicher Hintergrund</h3>${e.ctx.map(p=>`<p>${p}</p>`).join("")}</div>
+  <div><h3>Woran man sie erkennt</h3><ul class="mk">${e.mk.map(m=>`<li>${m}</li>`).join("")}</ul></div>
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="in"><h3>Strömungen &amp; Unterströmungen</h3>
+  <div class="subs">${e.s.map(([a,b])=>`<div class="sub"><b>${a}</b><span>${b}</span></div>`).join("")}</div></div></div>
+ <div class="band" style="background:var(--card)"><div class="in"><h3>Wichtige Künstlerinnen</h3>
+  <div class="arts">${e.f.map(f=>{const k=slug(f.n);return `<article class="art" id="a-${k}" style="background:var(--bg)">
+   <h4>${f.n}</h4><div class="meta">${f.l} · ${f.o}</div>
+   <div class="wk">${f.w}</div><p>${f.t}</p>
+   <label><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}> gelernt</label></article>`}).join("")}</div>
+  <p class="also" style="margin-top:22px"><b>Weitere Namen zum Einordnen:</b> ${e.o}</p>
+ </div></div>
+ <div class="band"><div class="in pn">
+  ${pv?`<a href="#${pv.id}">← ${pv.n}</a>`:"<span></span>"}
+  ${nx?`<a href="#${nx.id}">${nx.n} →</a>`:"<span></span>"}
+ </div></div>`;
+ document.querySelectorAll(".row").forEach(r=>r.classList.toggle("on",r.id==="r-"+id));
+}
+$("v-ep").addEventListener("change",ev=>{const k=ev.target.dataset.k;if(!k)return;ev.target.checked?done[k]=1:delete done[k];save();list()});
+
+function list(){
+ const q=$("q").value.trim().toLowerCase();
+ const r=A.filter(a=>!q||[a.n,a.w,a.o,a.e.n,a.l].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.y-b.y);
+ $("list").innerHTML=r.map(a=>`<div class="li"><span class="y">${a.y||""}</span><div><b>${a.n}</b> <small>${a.l} · ${a.w}</small></div><a class="tag" style="background:${a.e.c}" href="#${a.e.id}" data-go="${a.k}">${done[a.k]?"✓ ":""}${a.e.n}</a></div>`).join("")||"<p>Keine Treffer.</p>";
+ const n=Object.keys(done).filter(k=>A.some(a=>a.k===k)).length;
+ $("pt").textContent=`${n} von ${A.length} gelernt`;
+ $("pb").style.width=n/A.length*100+"%";
+}
+let go=null;
+$("list").addEventListener("click",ev=>{const a=ev.target.closest("[data-go]");if(a)go=a.dataset.go});
+$("q").addEventListener("input",list);
+
+/* quiz */
+let sc=0,n=0,ans=false;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function ask(){
+ ans=false;$("fb").textContent="";
+ const a=pick(A),t=Math.random();
+ let q,ok,opts;
+ if(t<.45){q=`Wer schuf ${a.w}?`;ok=a.n;opts=shuf([a.n,...shuf(A.filter(x=>x.n!==a.n)).slice(0,3).map(x=>x.n)])}
+ else if(t<.8){q=`Zu welcher Epoche gehört ${a.n}?`;ok=a.e.n;opts=shuf([a.e.n,...shuf(E.filter(x=>x.id!==a.e.id)).slice(0,3).map(x=>x.n)])}
+ else{const e=pick(E),s=pick(e.s);q=`„${s[0]}“ ist eine Strömung welcher Epoche?`;ok=e.n;opts=shuf([e.n,...shuf(E.filter(x=>x.id!==e.id)).slice(0,3).map(x=>x.n)])}
+ $("qq").textContent=q;
+ $("opts").innerHTML=opts.map(o=>`<button type="button">${o}</button>`).join("");
+ $("opts").dataset.ok=ok;$("opts").dataset.k=a.k;$("opts").dataset.e=a.e.id;
+}
+$("opts").addEventListener("click",ev=>{
+ const b=ev.target.closest("button");if(!b||ans)return;ans=true;n++;
+ const ok=$("opts").dataset.ok,right=b.textContent===ok;
+ if(right)sc++;
+ [...$("opts").children].forEach(x=>{x.disabled=true;if(x.textContent===ok)x.classList.add("ok");else if(x===b)x.classList.add("no")});
+ $("fb").innerHTML=(right?"Richtig! ":"Nicht ganz – richtig ist <b>"+ok+"</b>. ")+`<a href="#${$("opts").dataset.e}" data-go="${$("opts").dataset.k}">Nachlesen</a>`;
+ $("sc").textContent=sc;$("sct").textContent=`von ${n}`;
+});
+$("fb").addEventListener("click",ev=>{const a=ev.target.closest("[data-go]");if(a)go=a.dataset.go});
+$("next").addEventListener("click",ask);
+
+function route(){
+ const h=location.hash.slice(1);
+ const v=h==="kuenstlerinnen"?"ku":h==="quiz"?"qz":"ep";
+ if(v==="ep")epoch(E.some(e=>e.id===h)?h:cur);
+ for(const x of["ep","ku","qz"]){$("v-"+x).hidden=x!==v;$("t-"+x).classList.toggle("on",x===v)}
+ $("t-ep").href="#"+cur;
+ if(v==="ku")list();
+ if(v==="qz"&&!$("qq").textContent)ask();
+ if(go&&v==="ep"){const el=$("a-"+go);go=null;if(el){el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}}
+ else if(h&&v==="ep")document.querySelector("nav").scrollIntoView();
+}
+addEventListener("hashchange",route);
+
+const hot=window.claude?.hot;
+function start(d){
+ if(d&&d.q)$("q").value=d.q;
+ if(d&&d.sc!=null){sc=d.sc;n=d.n;$("sc").textContent=sc;$("sct").textContent=n?`von ${n}`:""}
+ route();
+}
+hot?.snapshot?.(()=>({q:$("q").value,sc,n}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
