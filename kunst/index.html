@@ -98,6 +98,14 @@ footer{background:var(--wall);color:#e6cfc6;font-size:14px}
 .dpic img{height:auto;max-height:60vh;object-fit:contain}
 .dpic figcaption{font-size:13px;color:#ccc;padding:6px 24px 8px}
 .dpic figcaption a{color:#fff}
+.art a.nopic{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;text-decoration:none;color:#fff;padding:18px;background:var(--ac);background-image:radial-gradient(#ffffff26 20%,transparent 22%);background-size:16px 16px}
+.nopic i{font:italic 400 19px/1.25 "DM Serif Display",Georgia,serif;max-width:26ch}
+.nopic b{border:2px solid #fff;border-radius:99px;padding:8px 16px;font-size:15px}
+.art a.nopic:hover b,.dnp a:hover{background:#fff;color:var(--ac)}
+.dnp{--ac:var(--dc);background:var(--dc);color:#fff;padding:22px 24px;display:grid;gap:10px;justify-items:start}
+.dnp a{display:inline-flex;align-items:center;min-height:44px;border:2px solid #fff;border-radius:99px;padding:8px 20px;font-weight:600;color:#fff;text-decoration:none}
+.dnp small{opacity:.85;font-size:13px}
+.see{background:var(--card);border-left:4px solid var(--dc);padding:10px 14px;border-radius:0 8px 8px 0}
 .vband{background:var(--c);color:#fff}
 .vband a{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;text-decoration:none;color:#fff}
 .vband b{font:400 clamp(24px,3.5vw,34px)/1.1 "DM Serif Display",Georgia,serif}
@@ -199,6 +207,7 @@ dialog::backdrop{background:#1a080dcc}
 <script src="stroemungen.js"></script>
 <script src="vertiefung.js"></script>
 <script src="bilder.js"></script>
+<script src="beschreibung.js"></script>
 <script src="details-frauen.js"></script>
 <script>
 {
@@ -456,7 +465,7 @@ function epoch(id){
   <div class="subs">${e.s.map(([a,b],i)=>`<button type="button" class="sub" data-s="${i}"><b>${a}</b><span>${b}</span><span class="more">Mehr erfahren →</span></button>`).join("")}</div></div></div>
  <div class="band" style="background:var(--card)"><div class="in"><h3>Wichtige Künstlerinnen</h3>
   <div class="arts">${e.f.map(f=>{const k=slug(f.n);return `<article class="art" id="a-${k}" style="background:var(--bg)">
-   ${IMG[f.n]?`<div class="pic"><img loading="lazy" src="${ipath(IMG[f.n],500)}" alt="${esc(f.w)} – ${esc(f.n)}" onerror="this.parentNode.remove()"></div>`:""}
+   ${IMG[f.n]?`<div class="pic"><img loading="lazy" src="${ipath(IMG[f.n],500)}" alt="${esc(f.w)} – ${esc(f.n)}" onerror="this.parentNode.remove()"></div>`:`<a class="pic nopic" style="--ac:${e.c}" href="${seeUrl(f.n,f.w)}" target="_blank" rel="noopener"><i>${esc(wt(f.w))}</i><b>Bild ansehen ↗</b></a>`}
    <h4>${f.n}</h4><div class="meta">${f.l} · ${f.o}</div>
    <div class="wk">${f.w}</div><p>${f.t}</p>
    <div class="bot"><label><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}> gelernt</label><button type="button" class="ab" data-a="${k}">Mehr erfahren →</button></div></article>`}).join("")}</div>
@@ -469,7 +478,7 @@ function epoch(id){
  document.querySelectorAll(".row").forEach(r=>r.classList.toggle("on",r.id==="r-"+id));
 }
 $("v-ep").addEventListener("click",ev=>{
- if(ev.target.closest("label"))return;
+ if(ev.target.closest("label,a"))return;
  const s=ev.target.closest("[data-s]");if(s){showS(cur,+s.dataset.s);return}
  const c=ev.target.closest(".art");if(c)showA(c.id.slice(2));
 });
@@ -488,7 +497,9 @@ $("list").addEventListener("click",ev=>{const b=ev.target.closest(".nb");if(b){s
 $("q").addEventListener("input",listView);
 
 /* bilder (gemeinfrei, Wikimedia Commons) */
-const IMG=window.IMG||{};
+const IMG=window.IMG||{},BB=window.BB||{};
+const wt=w=>{const m=/„([^“]+)“/.exec(w);return m?m[1]:w.replace(/\s*\(.*?\)/g,"")};
+const seeUrl=(n,w)=>`https://artsandculture.google.com/search?q=${encodeURIComponent(wt(w)+" "+n.replace(/\s*\(.*\)/,""))}`;
 const ipath=(f,w)=>`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
 const ipage=f=>`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g,"_"))}`;
 /* info-fenster */
@@ -512,8 +523,8 @@ function showA(k,all){
  const d=DD[a.n]||{},q=d.q||a.n.replace(/\s*\(.*\)/,"");
  const list=all?A.slice().sort((x,y)=>x.y-y.y).map(x=>x.k):a.e.f.map(f=>slug(f.n));
  open(`<div class="dh"><small>${esc(a.e.n)} · ${yrs(a.e)}</small><h2 id="dt">${esc(a.n)}</h2><small>${esc(a.l)} · ${esc(a.o)}</small></div>
- ${IMG[a.n]?`<figure class="dpic"><img src="${ipath(IMG[a.n],1000)}" alt="${esc(a.w)} – ${esc(a.n)}" onerror="this.parentNode.remove()"><figcaption>${esc(a.w)} · Bild: Wikimedia Commons, gemeinfrei · <a href="${ipage(IMG[a.n])}" target="_blank" rel="noopener">Quelle</a></figcaption></figure>`:""}
- <div class="db"><div class="wk">${esc(a.w)}</div><p>${esc(a.t)}</p>
+ ${IMG[a.n]?`<figure class="dpic"><img src="${ipath(IMG[a.n],1000)}" alt="${esc(a.w)} – ${esc(a.n)}" onerror="this.parentNode.remove()"><figcaption>${esc(a.w)} · Bild: Wikimedia Commons, gemeinfrei · <a href="${ipage(IMG[a.n])}" target="_blank" rel="noopener">Quelle</a></figcaption></figure>`:`<div class="dnp"><a href="${seeUrl(a.n,a.w)}" target="_blank" rel="noopener">„${esc(wt(a.w))}“ ansehen ↗</a><small>${BB[a.n]?"Dieses Werk ist noch urheberrechtlich geschützt und darf hier nicht gezeigt werden. Der Button öffnet die Suche bei Google Arts &amp; Culture.":"Für dieses Werk ist hier kein freies Bild hinterlegt. Der Button öffnet die Suche bei Google Arts &amp; Culture."}</small></div>`}
+ <div class="db"><div class="wk">${esc(a.w)}</div>${BB[a.n]?`<h5>Was man sieht</h5><p class="see">${esc(BB[a.n])}</p>`:""}<p>${esc(a.t)}</p>
  ${d.x?`<h5>Leben &amp; Bedeutung</h5><p>${esc(d.x)}</p>`:""}
  ${d.ww?`<h5>Weitere Werke</h5><ul>${d.ww.map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`:""}
  ${d.m?`<h5>Wo zu sehen</h5><p>${esc(d.m)}</p>`:""}
